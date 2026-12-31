@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEMS Gene Bank · 互動合成生物學基因庫</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Sticky Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn mobile-only" aria-label="Menu">☰</button>
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <span class="brand-logo">🧬</span>
+        <div>
+          <div class="brand-title" id="brandTitle">GEMS Gene Bank</div>
+          <div class="brand-sub" id="brandSub">合成生物學基因與元件資料庫</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="globalSearch" type="search" placeholder="搜尋元件編號 (BBa_...)、名稱、誘導劑、波長、孔位..." autocomplete="off" />
+        <button id="clearSearch" class="clear-btn hidden" title="Clear">✕</button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="kit-switcher-wrap">
+        <span class="kit-switcher-lbl" id="kitSwitcherLbl">來源：</span>
+        <div class="year-switcher" id="sourceSwitcher" role="group" aria-label="Source Selector">
+          <button class="year-btn active" data-source="igem">iGEM Distribution Kit</button>
+          <button class="year-btn" data-source="stk">SubtiToolKit</button>
+          <button class="year-btn" data-source="gems">GEMS-Taiwan</button>
+          <button class="year-btn" data-source="all" id="sourceAllBtn">全部</button>
+        </div>
+      </div>
+      <button id="langToggle" class="pill-btn" title="Switch Language">EN</button>
+      <button id="themeToggle" class="pill-btn" title="Toggle Dark/Light Theme">🌙 深色</button>
+    </div>
+  </header>
+
+  <!-- Sub-Year Ribbon for iGEM Distribution Kit & GEMS-Taiwan -->
+  <div id="subYearBar" class="sub-year-bar"></div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section-label" id="sidebarLabel">導覽與分類順序</div>
+      <nav id="sidebarNav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="stats-mini" id="sidebarStats"></div>
+        <div class="sidebar-note" id="sidebarNote">
+          整合 2022–2026 Distribution Kit、iGEM Registry 與學術文獻。
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent"></main>
+  </div>
+
+  <!-- Part Detail Modal -->
+  <div id="partModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span id="modalSwatch" class="modal-swatch hidden"></span>
+          <div>
+            <div class="modal-badges" id="modalBadges"></div>
+            <h2 id="modalTitle"></h2>
+          </div>
+        </div>
+        <button id="closeModal" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Floating Plate Well Tooltip -->
+  <div id="plateTooltip" class="plate-tooltip hidden"></div>
+
+  <script src="data/kit_data.js"></script>
+  <script src="spotlights.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

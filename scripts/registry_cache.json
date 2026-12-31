@@ -1,0 +1,1263 @@
+{
+ "BBa_26CCI7MK": {
+  "title": "pOYC39s3s4-GFP-DO",
+  "description": "[https://pmc.ncbi.nlm.nih.gov/articles/PMC9664905/](https://pmc.ncbi.nlm.nih.gov/articles/PMC9664905/)\n\n[https://basicsynbio.web.app](https://basicsynbio.web.app/)\n\n[https://github.com/LondonBiofoundry/basicsynbio](https://github.com/LondonBiofoundry/basicsynbio)\n\n[https://seva-plasmids.com/backbone-modules-nomenclature/](https://seva-plasmids.com/backbone-modules-nomenclature/)",
+  "source": "https://openbiofoundry.org",
+  "role": "Engineered Region",
+  "usageCount": 0,
+  "seqLen": 3367,
+  "slug": "bba-26cci7mk",
+  "status": "published"
+ },
+ "BBa_260C41BM": {
+  "title": "pT7-tetO-plamGFP",
+  "description": "Measurement: PlamGFP green fluorescent protein with repressed by the tet repressor tetR",
+  "source": "https://github.com/bnext-bio/nucleus/blob/main/dna-distribution/v0.1.0-001/pT7-tetO.gb",
+  "role": "Engineered Region",
+  "usageCount": 0,
+  "seqLen": 2954,
+  "slug": "bba-260c41bm",
+  "status": "published"
+ },
+ "BBa_262EJPVZ": {
+  "title": "pOYC29s3s4-GFP-DO",
+  "description": "[https://pmc.ncbi.nlm.nih.gov/articles/PMC9664905/](https://pmc.ncbi.nlm.nih.gov/articles/PMC9664905/)\n\n[https://basicsynbio.web.app](https://basicsynbio.web.app/)\n\n[https://github.com/LondonBiofoundry/basicsynbio](https://github.com/LondonBiofoundry/basicsynbio)\n\n[https://seva-plasmids.com/backbone-modules-nomenclature/](https://seva-plasmids.com/backbone-modules-nomenclature/)",
+  "source": "https://openbiofoundry.org",
+  "role": "Engineered Region",
+  "usageCount": 0,
+  "seqLen": 3511,
+  "slug": "bba-262ejpvz",
+  "status": "published"
+ },
+ "BBa_261N2VNW": {
+  "title": "BjaR",
+  "description": "[https://www.nature.com/articles/s41589-023-01374-7](https://www.nature.com/articles/s41589-023-01374-7)\n\n\"Subsequently, we applied LA-DNA to control intercellular communication between synthetic and living cells. To this end, we reconstituted the BjaI/BjaR QS components from *Bradyrhizobium japonicum* to establish AHSL-producing synthetic cells (senders) and AHSL-responsive *Escherichia coli* cells (receivers).\"",
+  "source": "https://github.com/bnext-bio/nucleus/blob/main/components/modules/emitter/bjaR.gb",
+  "role": "Engineered Region",
+  "usageCount": 0,
+  "seqLen": 3877,
+  "slug": "bba-261n2vnw",
+  "status": "published"
+ },
+ "BBa_267JAPEG": {
+  "title": "pOYC39s3s4-RFP-DO",
+  "description": "[https://pmc.ncbi.nlm.nih.gov/articles/PMC9664905/](https://pmc.ncbi.nlm.nih.gov/articles/PMC9664905/)\n\n[https://basicsynbio.web.app](https://basicsynbio.web.app/)\n\n[https://github.com/LondonBiofoundry/basicsynbio](https://github.com/LondonBiofoundry/basicsynbio)\n\n[https://seva-plasmids.com/backbone-modules-nomenclature/](https://seva-plasmids.com/backbone-modules-nomenclature/)",
+  "source": "https://openbiofoundry.org",
+  "role": "Engineered Region",
+  "usageCount": 0,
+  "seqLen": 3616,
+  "slug": "bba-267japeg",
+  "status": "published"
+ },
+ "BBa_26GSUAGS": {
+  "title": "pOYC19s1s5-RFP-DO",
+  "description": "[https://pmc.ncbi.nlm.nih.gov/articles/PMC9664905/](https://pmc.ncbi.nlm.nih.gov/articles/PMC9664905/)\n\n[https://basicsynbio.web.app](https://basicsynbio.web.app/)\n\n[https://github.com/LondonBiofoundry/basicsynbio](https://github.com/LondonBiofoundry/basicsynbio)\n\n[https://seva-plasmids.com/backbone-modules-nomenclature/](https://seva-plasmids.com/backbone-modules-nomenclature/)",
+  "source": "https://openbiofoundry.org",
+  "role": "Engineered Region",
+  "usageCount": 0,
+  "seqLen": 3872,
+  "slug": "bba-26gsuags",
+  "status": "published"
+ },
+ "BBa_260DJFLA": {
+  "title": "pOYC29s3s4-RFP-DO",
+  "description": "[https://pmc.ncbi.nlm.nih.gov/articles/PMC9664905/](https://pmc.ncbi.nlm.nih.gov/articles/PMC9664905/)\n\n[https://basicsynbio.web.app](https://basicsynbio.web.app/)\n\n[https://github.com/LondonBiofoundry/basicsynbio](https://github.com/LondonBiofoundry/basicsynbio)\n\n[https://seva-plasmids.com/backbone-modules-nomenclature/](https://seva-plasmids.com/backbone-modules-nomenclature/)",
+  "source": "https://openbiofoundry.org",
+  "role": "Engineered Region",
+  "usageCount": 0,
+  "seqLen": 3760,
+  "slug": "bba-260djfla",
+  "status": "published"
+ },
+ "BBa_26EXDE2T": {
+  "title": "pOYC39s1s5-GFP-DO",
+  "description": "[https://pmc.ncbi.nlm.nih.gov/articles/PMC9664905/](https://pmc.ncbi.nlm.nih.gov/articles/PMC9664905/)\n\n[https://basicsynbio.web.app](https://basicsynbio.web.app/)\n\n[https://github.com/LondonBiofoundry/basicsynbio](https://github.com/LondonBiofoundry/basicsynbio)\n\n[https://seva-plasmids.com/backbone-modules-nomenclature/](https://seva-plasmids.com/backbone-modules-nomenclature/)",
+  "source": "https://openbiofoundry.org",
+  "role": "Engineered Region",
+  "usageCount": 0,
+  "seqLen": 3367,
+  "slug": "bba-26exde2t",
+  "status": "published"
+ },
+ "BBa_26CQQADN": {
+  "title": "pT7-tetR",
+  "description": "Measurement: TetR repressor under control of the T7 promoter.",
+  "source": "https://github.com/bnext-bio/nucleus/blob/main/dna-distribution/v0.1.0-001/tetR.gb",
+  "role": "Engineered Region",
+  "usageCount": 0,
+  "seqLen": 2877,
+  "slug": "bba-26cqqadn",
+  "status": "published"
+ },
+ "BBa_26166PXG": {
+  "title": "pT7-lacO-plamGFP",
+  "description": "Measurement: PlamGFP green fluorescent protein with repressed by the lac repressor lacI",
+  "source": "https://github.com/bnext-bio/nucleus/blob/main/dna-distribution/v0.1.0-001/pT7-lacO.gb",
+  "role": "Engineered Region",
+  "usageCount": 0,
+  "seqLen": 2958,
+  "slug": "bba-26166pxg",
+  "status": "published"
+ },
+ "BBa_263JON0N": {
+  "_error": "max_retries"
+ },
+ "BBa_26M7E82Y": {
+  "_error": "max_retries"
+ },
+ "BBa_265EUI8Z": {
+  "_error": "max_retries"
+ },
+ "BBa_26L3K8ZS": {
+  "_error": "max_retries"
+ },
+ "BBa_26U08AO3": {
+  "_error": "max_retries"
+ },
+ "BBa_26KGJCX2": {
+  "_error": "max_retries"
+ },
+ "BBa_26RB6N3W": {
+  "_error": "max_retries"
+ },
+ "BBa_J119040": {
+  "title": "GFP-LVA BsaI removed",
+  "description": "GFP with LVA and BsaI site removed.",
+  "source": "Existing part.",
+  "role": "CDS",
+  "usageCount": 0,
+  "seqLen": 720,
+  "slug": "bba-j119040",
+  "status": "published"
+ },
+ "BBa_J23100": {
+  "title": "constitutive promoter family member",
+  "description": "Replace later",
+  "source": "Isolated from library of promoters",
+  "role": "Promoter",
+  "usageCount": 1370,
+  "seqLen": 35,
+  "slug": "bba-j23100",
+  "status": "published"
+ },
+ "BBa_J23101": {
+  "title": "constitutive promoter family member",
+  "description": "later",
+  "source": "later",
+  "role": "Promoter",
+  "usageCount": 533,
+  "seqLen": 35,
+  "slug": "bba-j23101",
+  "status": "published"
+ },
+ "BBa_26U9QYWU": {
+  "title": "pOYC39s1s5-RFP-DO",
+  "description": "[https://pmc.ncbi.nlm.nih.gov/articles/PMC9664905/](https://pmc.ncbi.nlm.nih.gov/articles/PMC9664905/)\n\n[https://basicsynbio.web.app](https://basicsynbio.web.app/)\n\n[https://github.com/LondonBiofoundry/basicsynbio](https://github.com/LondonBiofoundry/basicsynbio)\n\n[https://seva-plasmids.com/backbone-modules-nomenclature/](https://seva-plasmids.com/backbone-modules-nomenclature/)",
+  "source": "https://openbiofoundry.org",
+  "role": "Engineered Region",
+  "usageCount": 0,
+  "seqLen": 3616,
+  "slug": "bba-26u9qywu",
+  "status": "published"
+ },
+ "BBa_J23102": {
+  "title": "constitutive promoter family member",
+  "description": "replace later",
+  "source": "isolated from library of promoters",
+  "role": "Promoter",
+  "usageCount": 147,
+  "seqLen": 35,
+  "slug": "bba-j23102",
+  "status": "published"
+ },
+ "BBa_C0062": {
+  "_error": "max_retries"
+ },
+ "BBa_E0020": {
+  "_error": "max_retries"
+ },
+ "BBa_C0070": {
+  "_error": "max_retries"
+ },
+ "BBa_C0179": {
+  "_error": "max_retries"
+ },
+ "BBa_E0030": {
+  "_error": "max_retries"
+ },
+ "BBa_J04454": {
+  "_error": "max_retries"
+ },
+ "BBa_J04450": {
+  "_error": "max_retries"
+ },
+ "BBa_I20270": {
+  "_error": "max_retries"
+ },
+ "BBa_J23103": {
+  "_error": "max_retries"
+ },
+ "BBa_J23104": {
+  "_error": "max_retries"
+ },
+ "BBa_J23106": {
+  "_error": "max_retries"
+ },
+ "BBa_J23105": {
+  "_error": "max_retries"
+ },
+ "BBa_J23119": {
+  "title": "constitutive promoter family member",
+  "description": "Later",
+  "source": "Overlap extension of synthetic oligonucleotides",
+  "role": "Promoter",
+  "usageCount": 545,
+  "seqLen": 35,
+  "slug": "bba-j23119",
+  "status": "published"
+ },
+ "BBa_J23108": {
+  "_error": "max_retries"
+ },
+ "BBa_J23107": {
+  "_error": "max_retries"
+ },
+ "BBa_J23110": {
+  "_error": "max_retries"
+ },
+ "BBa_J23109": {
+  "_error": "max_retries"
+ },
+ "BBa_J364000": {
+  "title": "Test Device 1 for the iGEM InterLab Study",
+  "description": "This is a GFP expressing constitutive device for the 2017 iGEM InterLab study.",
+  "source": "All of these parts came from the Registry.",
+  "role": "Engineered Region",
+  "usageCount": 9,
+  "seqLen": 918,
+  "slug": "bba-j364000",
+  "status": "published"
+ },
+ "BBa_J364009": {
+  "title": "Test Device 6 for 2018 InterLab Study",
+  "description": "Test Device 6 expresses GFP under the control of a constitutive promoter from the Anderson collection.",
+  "source": "Registry",
+  "role": "Engineered Region",
+  "usageCount": 0,
+  "seqLen": 918,
+  "slug": "bba-j364009",
+  "status": "published"
+ },
+ "BBa_J428000": {
+  "title": "pAmeR",
+  "description": "pAmeR from TetR orthologs collection",
+  "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4165527/\n\nhttps://synbiohub.programmingbiology.org/public/Eco1C1G1T1/pAmeR/1",
+  "role": "Promoter",
+  "usageCount": 0,
+  "seqLen": 63,
+  "slug": "bba-j428000",
+  "status": "published"
+ },
+ "BBa_J428001": {
+  "title": "pAmtR",
+  "description": "pAmtR from TetR orthologs collection\nhttps://www.ncbi.nlm.nih.gov/pmc/articles/PMC4165527/",
+  "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4165527/&#8232;https://synbiohub.programmingbiology.org/public/Eco1C1G1T1/pAmeR/1",
+  "role": "Promoter",
+  "usageCount": 0,
+  "seqLen": 63,
+  "slug": "bba-j428001",
+  "status": "published"
+ },
+ "BBa_J23111": {
+  "_error": "max_retries"
+ },
+ "BBa_J23114": {
+  "_error": "max_retries"
+ },
+ "BBa_J23113": {
+  "_error": "max_retries"
+ },
+ "BBa_J23115": {
+  "_error": "max_retries"
+ },
+ "BBa_J23116": {
+  "_error": "max_retries"
+ },
+ "BBa_J23117": {
+  "_error": "max_retries"
+ },
+ "BBa_J23118": {
+  "_error": "max_retries"
+ },
+ "BBa_J364001": {
+  "_error": "max_retries"
+ },
+ "BBa_J364002": {
+  "_error": "max_retries"
+ },
+ "BBa_J364007": {
+  "_error": "max_retries"
+ },
+ "BBa_J364008": {
+  "_error": "max_retries"
+ },
+ "BBa_J428002": {
+  "_error": "max_retries"
+ },
+ "BBa_J428011": {
+  "title": "ButR",
+  "description": "ButR from TetR orthologs collection\nhttps://www.ncbi.nlm.nih.gov/pmc/articles/PMC4165527/",
+  "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4165527/",
+  "role": "CDS",
+  "usageCount": 0,
+  "seqLen": 807,
+  "slug": "bba-j428011",
+  "status": "published"
+ },
+ "BBa_J428003": {
+  "_error": "max_retries"
+ },
+ "BBa_J428005": {
+  "_error": "max_retries"
+ },
+ "BBa_J428004": {
+  "_error": "max_retries"
+ },
+ "BBa_J428006": {
+  "_error": "max_retries"
+ },
+ "BBa_J428007": {
+  "_error": "max_retries"
+ },
+ "BBa_J428008": {
+  "_error": "max_retries"
+ },
+ "BBa_J428009": {
+  "_error": "max_retries"
+ },
+ "BBa_J428010": {
+  "_error": "max_retries"
+ },
+ "BBa_J428012": {
+  "_error": "max_retries"
+ },
+ "BBa_J428013": {
+  "_error": "max_retries"
+ },
+ "BBa_J428014": {
+  "_error": "max_retries"
+ },
+ "BBa_J428015": {
+  "_error": "max_retries"
+ },
+ "BBa_J428016": {
+  "_error": "max_retries"
+ },
+ "BBa_J428018": {
+  "_error": "max_retries"
+ },
+ "BBa_J428019": {
+  "_error": "max_retries"
+ },
+ "BBa_J428017": {
+  "_error": "max_retries"
+ },
+ "BBa_J428020": {
+  "_error": "max_retries"
+ },
+ "BBa_J428021": {
+  "_error": "max_retries"
+ },
+ "BBa_J428022": {
+  "_error": "max_retries"
+ },
+ "BBa_J428023": {
+  "_error": "max_retries"
+ },
+ "BBa_J428024": {
+  "_error": "max_retries"
+ },
+ "BBa_J428031": {
+  "title": "Prhl_NM",
+  "description": "Improved Prhl (BBa_R0071), Prhl_NM, from iGEM16_Tokyo_Tech. Taken from BBa_K1949060. Promoter (RhlR & C4-HSL regulated)",
+  "source": "Prhl(NM) from BBa_K1949060",
+  "role": "Promoter",
+  "usageCount": 1,
+  "seqLen": 53,
+  "slug": "bba-j428031",
+  "status": "published"
+ },
+ "BBa_J428025": {
+  "_error": "max_retries"
+ },
+ "BBa_J428026": {
+  "_error": "max_retries"
+ },
+ "BBa_J428027": {
+  "_error": "max_retries"
+ },
+ "BBa_J428028": {
+  "_error": "max_retries"
+ },
+ "BBa_J428029": {
+  "_error": "max_retries"
+ },
+ "BBa_J428030": {
+  "_error": "max_retries"
+ },
+ "BBa_J428032": {
+  "_error": "max_retries"
+ },
+ "BBa_J428034": {
+  "_error": "max_retries"
+ },
+ "BBa_J428035": {
+  "_error": "max_retries"
+ },
+ "BBa_J428036": {
+  "_error": "max_retries"
+ },
+ "BBa_J428037": {
+  "_error": "max_retries"
+ },
+ "BBa_J428038": {
+  "_error": "max_retries"
+ },
+ "BBa_J428039": {
+  "_error": "max_retries"
+ },
+ "BBa_J428040": {
+  "_error": "max_retries"
+ },
+ "BBa_J428041": {
+  "_error": "max_retries"
+ },
+ "BBa_J428042": {
+  "_error": "max_retries"
+ },
+ "BBa_J428043": {
+  "_error": "max_retries"
+ },
+ "BBa_J428044": {
+  "_error": "max_retries"
+ },
+ "BBa_J428045": {
+  "_error": "max_retries"
+ },
+ "BBa_J428047": {
+  "_error": "max_retries"
+ },
+ "BBa_J428048": {
+  "_error": "max_retries"
+ },
+ "BBa_J428050": {
+  "_error": "max_retries"
+ },
+ "BBa_J428054": {
+  "title": "pBM3R1",
+  "description": "pBM3R1 from TetR orthologs collection \nhttps://www.ncbi.nlm.nih.gov/pmc/articles/PMC4165527/",
+  "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4165527/",
+  "role": "Promoter",
+  "usageCount": 0,
+  "seqLen": 66,
+  "slug": "bba-j428054",
+  "status": "published"
+ },
+ "BBa_J428053": {
+  "title": "pBetI",
+  "description": "pBetI from TetR orthologs collection \nhttps://www.ncbi.nlm.nih.gov/pmc/articles/PMC4165527/",
+  "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4165527/",
+  "role": "Promoter",
+  "usageCount": 0,
+  "seqLen": 63,
+  "slug": "bba-j428053",
+  "status": "published"
+ },
+ "BBa_J428049": {
+  "title": "pSrpR",
+  "description": "pSrpR from TetR orthologs collection \nhttps://www.ncbi.nlm.nih.gov/pmc/articles/PMC4165527/",
+  "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4165527/",
+  "role": "Promoter",
+  "usageCount": 0,
+  "seqLen": 82,
+  "slug": "bba-j428049",
+  "status": "published"
+ },
+ "BBa_J428052": {
+  "title": "pMcbR",
+  "description": "pMcbR from TetR orthologs collection \nhttps://www.ncbi.nlm.nih.gov/pmc/articles/PMC4165527/",
+  "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4165527/",
+  "role": "Promoter",
+  "usageCount": 0,
+  "seqLen": 46,
+  "slug": "bba-j428052",
+  "status": "published"
+ },
+ "BBa_J428056": {
+  "title": "Cas variants ABE8e TadA 8e V106W",
+  "description": "Cas variants ABE8e TadA 8e V106W",
+  "source": "Source = Addgene 138495",
+  "role": "CDS",
+  "usageCount": 0,
+  "seqLen": 4818,
+  "slug": "bba-j428056",
+  "status": "published"
+ },
+ "BBa_J428055": {
+  "title": "Anti CRISPR AcrIIA2 mammalian",
+  "description": "Anti CRISPR AcrIIA2 mammalian",
+  "source": "Source = Addgene 86840",
+  "role": "CDS",
+  "usageCount": 0,
+  "seqLen": 429,
+  "slug": "bba-j428055",
+  "status": "published"
+ },
+ "BBa_J428057": {
+  "title": "Cas variants CP1028 ABE8e",
+  "description": "Cas variants CP1028 ABE8e",
+  "source": "Source = Addgene 138492",
+  "role": "CDS",
+  "usageCount": 0,
+  "seqLen": 4881,
+  "slug": "bba-j428057",
+  "status": "published"
+ },
+ "BBa_J428058": {
+  "title": "His_TwinStrep_SUMO_LwCas13a",
+  "description": "His_TwinStrep_SUMO_LwCas13a",
+  "source": "Source = Bba_2306012.",
+  "role": "CDS",
+  "usageCount": 0,
+  "seqLen": 3915,
+  "slug": "bba-j428058",
+  "status": "published"
+ },
+ "BBa_J428063": {
+  "title": "Nickases Cas9n D10A",
+  "description": "Nickases Cas9n D10A",
+  "source": "Source = Addgene 48873.",
+  "role": "CDS",
+  "usageCount": 0,
+  "seqLen": 4107,
+  "slug": "bba-j428063",
+  "status": "published"
+ },
+ "BBa_J428059": {
+  "title": "Cas_variants_dhLwCas13a",
+  "description": "Cas_variants_dhLwCas13a",
+  "source": "Source = Addgene 91905.",
+  "role": "CDS",
+  "usageCount": 0,
+  "seqLen": 3459,
+  "slug": "bba-j428059",
+  "status": "published"
+ },
+ "BBa_J428060": {
+  "title": "Cas_variants_dhSpCas9",
+  "description": "Cas_variants_dhSpCas9",
+  "source": "Source = Addgene 61422.",
+  "role": "CDS",
+  "usageCount": 0,
+  "seqLen": 4107,
+  "slug": "bba-j428060",
+  "status": "published"
+ },
+ "BBa_J428062": {
+  "_error": "max_retries"
+ },
+ "BBa_J428061": {
+  "_error": "max_retries"
+ },
+ "BBa_J428068": {
+  "title": "rnpB_T1 with 5' AA to form stop codon for Type IIS",
+  "description": "rnpB_T1 with 5' AA to form stop codon for Type IIS",
+  "source": "rnpB_T1",
+  "role": "Terminator",
+  "usageCount": 0,
+  "seqLen": 85,
+  "slug": "bba-j428068",
+  "status": "published"
+ },
+ "BBa_J428069": {
+  "title": "rpoC_T",
+  "description": "rpoC_T terminator",
+  "source": "None",
+  "role": "Terminator",
+  "usageCount": 5,
+  "seqLen": 85,
+  "slug": "bba-j428069",
+  "status": "published"
+ },
+ "BBa_J428065": {
+  "title": "PETase EcCO WT",
+  "description": "PETase EcCO WT",
+  "source": "Austin et al. 2018,",
+  "role": "CDS",
+  "usageCount": 1,
+  "seqLen": 897,
+  "slug": "bba-j428065",
+  "status": "published"
+ },
+ "BBa_J428072": {
+  "title": "Plant CDSs Bar",
+  "description": "CDS that confers BASTA resistnace",
+  "source": "None",
+  "role": "CDS",
+  "usageCount": 0,
+  "seqLen": 552,
+  "slug": "bba-j428072",
+  "status": "published"
+ },
+ "BBa_J428074": {
+  "title": "Plant promoters CaMV35S",
+  "description": "35S is a plant specific promoter obtained from the Cauliflower Mosaic Virus. The part is intended for use as a constitutive promoter for gene expression experiments in plants. This part is compatible with GoldenGate MoClo Assembly Standard as it is free from internal BsaI and BpiI recognition sequences.",
+  "source": "None",
+  "role": "Promoter",
+  "usageCount": 14,
+  "seqLen": 430,
+  "slug": "bba-j428074",
+  "status": "published"
+ },
+ "BBa_J428066": {
+  "_error": "max_retries"
+ },
+ "BBa_J428067": {
+  "_error": "max_retries"
+ },
+ "BBa_J428064": {
+  "_error": "max_retries"
+ },
+ "BBa_J428079": {
+  "title": "Plant CDSs mCherry",
+  "description": "Codon-optimized for plants",
+  "source": "None",
+  "role": "CDS",
+  "usageCount": 11,
+  "seqLen": 725,
+  "slug": "bba-j428079",
+  "status": "published"
+ },
+ "BBa_J428078": {
+  "title": "Plant CDSs hph",
+  "description": "CDS that confers hygromycin resistance when expressed with a plant promoter and terminator",
+  "source": "None",
+  "role": "CDS",
+  "usageCount": 0,
+  "seqLen": 960,
+  "slug": "bba-j428078",
+  "status": "published"
+ },
+ "BBa_J428080": {
+  "title": "Plant promoters LHB1B2",
+  "description": "LHB1B2_promoter",
+  "source": "None",
+  "role": "Promoter",
+  "usageCount": 0,
+  "seqLen": 563,
+  "slug": "bba-j428080",
+  "status": "published"
+ },
+ "BBa_J428082": {
+  "title": "Plant threeUTRs Tnos",
+  "description": "eukaryotic terminator",
+  "source": "None",
+  "role": "Terminator",
+  "usageCount": 6,
+  "seqLen": 625,
+  "slug": "bba-j428082",
+  "status": "published"
+ },
+ "BBa_J428075": {
+  "title": "Plant promoters MAS_pro",
+  "description": "MAS (Mannopine synthase) is a plant specific promoter which is constitutively expressed. This part is compatible with the GoldenGate MoClo Assembly Standard as it is free from internal BsaI and BpiI recognition sequences.",
+  "source": "None",
+  "role": "Promoter",
+  "usageCount": 0,
+  "seqLen": 387,
+  "slug": "bba-j428075",
+  "status": "published"
+ },
+ "BBa_J428076": {
+  "_error": "max_retries"
+ },
+ "BBa_J428077": {
+  "_error": "max_retries"
+ },
+ "BBa_J428086": {
+  "title": "Plant fiveUTRs TMV SV40",
+  "description": "TMV_SV40, signal peptide for nuclear localization and enhanced translation",
+  "source": "None",
+  "role": "Five Prime UTR",
+  "usageCount": 0,
+  "seqLen": 126,
+  "slug": "bba-j428086",
+  "status": "published"
+ },
+ "BBa_J428081": {
+  "title": "Plant threeUTRs OCS",
+  "description": "eukaryotic terminator",
+  "source": "None",
+  "role": "Three Prime UTR",
+  "usageCount": 5,
+  "seqLen": 714,
+  "slug": "bba-j428081",
+  "status": "published"
+ },
+ "BBa_J428087": {
+  "title": "Plant fiveUTRs TMV",
+  "description": "TMV enhancer of translation",
+  "source": "None",
+  "role": "Five Prime UTR",
+  "usageCount": 0,
+  "seqLen": 67,
+  "slug": "bba-j428087",
+  "status": "published"
+ },
+ "BBa_J428088": {
+  "title": "Plant fiveUTRs AtRbcS2B 5UTR",
+  "description": "Plant fiveUTRs AtRbcS2B 5UTR",
+  "source": "None",
+  "role": "Five Prime UTR",
+  "usageCount": 4,
+  "seqLen": 56,
+  "slug": "bba-j428088",
+  "status": "published"
+ },
+ "BBa_J428084": {
+  "title": "Plant fiveUTRs CMV1 UTR",
+  "description": "5 prime UTR elongation",
+  "source": "None",
+  "role": "Five Prime UTR",
+  "usageCount": 0,
+  "seqLen": 93,
+  "slug": "bba-j428084",
+  "status": "published"
+ },
+ "BBa_J428085": {
+  "_error": "max_retries"
+ },
+ "BBa_J428083": {
+  "_error": "max_retries"
+ },
+ "BBa_J428093": {
+  "title": "AraC_AM_AraE",
+  "description": "AraC_AM_AraE from Marionette collection https://pubmed.ncbi.nlm.nih.gov/30478458/",
+  "source": "https://pubmed.ncbi.nlm.nih.gov/30478458/",
+  "role": "CDS",
+  "usageCount": 0,
+  "seqLen": 2339,
+  "slug": "bba-j428093",
+  "status": "published"
+ },
+ "BBa_J428100": {
+  "title": "Interlab_NegC",
+  "description": "One color negative control for Interlab_2022_DoubleConstructs and Interlab_2022_ThreeColors",
+  "source": "Interlab 2022 constructs",
+  "role": "Engineered Region",
+  "usageCount": 0,
+  "seqLen": 1075,
+  "slug": "bba-j428100",
+  "status": "published"
+ },
+ "BBa_J428101": {
+  "title": "Interlab 2022 DC_PC_ins_BBa_J06504",
+  "description": "DC_PC_ins_BBa_J06504, a one color positive controls (for Interlab_2022_DoubleConstructs), mCherry",
+  "source": "Interlab 2022 constructs",
+  "role": "Miscellaneous",
+  "usageCount": 2,
+  "seqLen": 1008,
+  "slug": "bba-j428101",
+  "status": "published"
+ },
+ "BBa_J428089": {
+  "title": "Plant CaMV35S 3UTR",
+  "description": "35S terminator",
+  "source": "None",
+  "role": "Three Prime UTR",
+  "usageCount": 0,
+  "seqLen": 204,
+  "slug": "bba-j428089",
+  "status": "published"
+ },
+ "BBa_J428092": {
+  "title": "BBa_B0015 with 5' AA to form stop codon for Type IIS",
+  "description": "BBa_B0015 with 5' AA to form stop codon for Type IIS",
+  "source": "BBa_B0015",
+  "role": "Terminator",
+  "usageCount": 79,
+  "seqLen": 131,
+  "slug": "bba-j428092",
+  "status": "published"
+ },
+ "BBa_J428091": {
+  "_error": "max_retries"
+ },
+ "BBa_J428090": {
+  "_error": "max_retries"
+ },
+ "BBa_J428104": {
+  "title": "Interlab 2022 DC_R_ins_K2656022",
+  "description": "Double constructs starting with mCherry (BBa_J428101) for Interlab_2022_DoubleConstructs and ending with GFPmut3b",
+  "source": "Interlab 2022 constructs",
+  "role": "Miscellaneous",
+  "usageCount": 0,
+  "seqLen": 2024,
+  "slug": "bba-j428104",
+  "status": "published"
+ },
+ "BBa_J428105": {
+  "title": "Interlab 2022 DC_R_ins_BBa_K592100",
+  "description": "Double constructs starting with mCherry (BBa_J428101) for Interlab_2022_DoubleConstructs and ending with mTagBFP",
+  "source": "Interlab 2022 constructs",
+  "role": "Miscellaneous",
+  "usageCount": 0,
+  "seqLen": 2008,
+  "slug": "bba-j428105",
+  "status": "published"
+ },
+ "BBa_J428106": {
+  "title": "Interlab 2022 DC_G_ins_BBa_K592100",
+  "description": "Double constructs starting with GFPmut3b (BBa_J428102) for Interlab_2022_DoubleConstructs and ending with mTagBFP",
+  "source": "Interlab 2022 constructs",
+  "role": "Miscellaneous",
+  "usageCount": 0,
+  "seqLen": 2015,
+  "slug": "bba-j428106",
+  "status": "published"
+ },
+ "BBa_J428110": {
+  "title": "Interlab 2022 3_Colors_ins_BBa_E1010",
+  "description": "Three Colors for multi color calibration interlab (Interlab_2022_ThreeColors) mRFP1 construct",
+  "source": "Interlab 2022 constructs",
+  "role": "Engineered Region",
+  "usageCount": 1,
+  "seqLen": 972,
+  "slug": "bba-j428110",
+  "status": "published"
+ },
+ "BBa_J428102": {
+  "title": "Interlab 2022 DC_PC_ins_K2656022",
+  "description": "DC_PC_ins_K2656022, a one color positive controls (for Interlab_2022_DoubleConstructs), GFPmut3b",
+  "source": "Interlab 2022 constructs",
+  "role": "Miscellaneous",
+  "usageCount": 2,
+  "seqLen": 1015,
+  "slug": "bba-j428102",
+  "status": "published"
+ },
+ "BBa_J428107": {
+  "title": "Interlab 2022 DC_G_ins_BBa_J06504",
+  "description": "Double constructs starting with GFPmut3b (BBa_J428102) for Interlab_2022_DoubleConstructs and ending with mCherry",
+  "source": "Interlab 2022 constructs",
+  "role": "Miscellaneous",
+  "usageCount": 0,
+  "seqLen": 2024,
+  "slug": "bba-j428107",
+  "status": "published"
+ },
+ "BBa_J428109": {
+  "title": "Interlab 2022 DC_B_ins_K2656022",
+  "description": "Double constructs starting with mTagBFP (BBa_J428103) for Interlab_2022_DoubleConstructs and ending with GFPmut3b",
+  "source": "Interlab 2022 constructs",
+  "role": "Miscellaneous",
+  "usageCount": 0,
+  "seqLen": 2015,
+  "slug": "bba-j428109",
+  "status": "published"
+ },
+ "BBa_J428112": {
+  "title": "Interlab 2022 3_Colors_ins_K2656022",
+  "description": "Three Colors for multi color calibration interlab (Interlab_2022_ThreeColors) GFPmut3b construct",
+  "source": "Interlab 2022 constructs",
+  "role": "Miscellaneous",
+  "usageCount": 0,
+  "seqLen": 987,
+  "slug": "bba-j428112",
+  "status": "published"
+ },
+ "BBa_J428111": {
+  "title": "Interlab 2022 3_Colors_ins_BBa_J06504",
+  "description": "Three Colors for multi color calibration interlab (Interlab_2022_ThreeColors) mCherry construct",
+  "source": "Interlab 2022 constructs",
+  "role": "Engineered Region",
+  "usageCount": 0,
+  "seqLen": 980,
+  "slug": "bba-j428111",
+  "status": "published"
+ },
+ "BBa_J428327": {
+  "title": "sfGFP reporter device for JUMP plasmids with flanking BsmBI sites",
+  "description": "sfGFP reporter device for JUMP plasmids. This device is meant for selection against for JUMP plasmids.",
+  "source": "Marcos Valenzuela-Ortega, Christopher French, Joint universal modular plasmids (JUMP): a flexible vector platform for synthetic biology, Synthetic Biology, Volume 6, Issue 1, 2021, ysab003, https://doi.org/10.1093/synbio/ysab003",
+  "role": "Plasmid Vector",
+  "usageCount": 0,
+  "seqLen": 835,
+  "slug": "bba-j428327",
+  "status": "published"
+ },
+ "BBa_J428108": {
+  "_error": "max_retries"
+ },
+ "BBa_J428326": {
+  "_error": "max_retries"
+ },
+ "BBa_J428344": {
+  "title": "pJUMP29-1D KanR Type IIS Level 1 vector for D modules",
+  "description": "OriV 9 (pBBR322/ROP; medium copy number)",
+  "source": "Marcos Valenzuela-Ortega, Christopher French, Joint universal modular plasmids (JUMP): a flexible vector platform for synthetic biology, Synthetic Biology, Volume 6, Issue 1, 2021, ysab003, https://doi.org/10.1093/synbio/ysab003",
+  "role": "Plasmid Vector",
+  "usageCount": 1,
+  "seqLen": 2980,
+  "slug": "bba-j428344",
+  "status": "published"
+ },
+ "BBa_J428345": {
+  "title": "pJUMP21-1A KanR Type IIS Level 1 vector. Origin R6K (pir conditional).",
+  "description": "pJUMP21-1A KanR Type IIS Level 1 vector. Origin R6K (pir conditional).",
+  "source": "Marcos Valenzuela-Ortega, Christopher French, Joint universal modular plasmids (JUMP): a flexible vector platform for synthetic biology, Synthetic Biology, Volume 6, Issue 1, 2021, ysab003, https://doi.org/10.1093/synbio/ysab003",
+  "role": "Plasmid Vector",
+  "usageCount": 0,
+  "seqLen": 1987,
+  "slug": "bba-j428345",
+  "status": "published"
+ },
+ "BBa_J428346": {
+  "title": "pJUMP22x-1A KanR Type IIS Level 1 vector. Origin RK2 (broad-host-range).",
+  "description": "pJUMP21-1A KanR Type IIS Level 1 vector. Origin RK2 (broad-host-range).",
+  "source": "Marcos Valenzuela-Ortega, Christopher French, Joint universal modular plasmids (JUMP): a flexible vector platform for synthetic biology, Synthetic Biology, Volume 6, Issue 1, 2021, ysab003, https://doi.org/10.1093/synbio/ysab003",
+  "role": "Plasmid Vector",
+  "usageCount": 0,
+  "seqLen": 3761,
+  "slug": "bba-j428346",
+  "status": "published"
+ },
+ "BBa_J428343": {
+  "title": "pJUMP29-1C KanR Type IIS Level 1 vector for C modules",
+  "description": "OriV 9 (pBBR322/ROP; medium copy number)",
+  "source": "Marcos Valenzuela-Ortega, Christopher French, Joint universal modular plasmids (JUMP): a flexible vector platform for synthetic biology, Synthetic Biology, Volume 6, Issue 1, 2021, ysab003, https://doi.org/10.1093/synbio/ysab003",
+  "role": "Plasmid Vector",
+  "usageCount": 1,
+  "seqLen": 2984,
+  "slug": "bba-j428343",
+  "status": "published"
+ },
+ "BBa_J428347": {
+  "title": "pJUMP23-1A KanR Type IIS Level 1 vector. Origin pBBR1 (medium-copy; broad-host-range)",
+  "description": "pJUMP23-1A KanR Type IIS Level 1 vector. Origin pBBR1 (medium-copy; broad-host-range)",
+  "source": "Marcos Valenzuela-Ortega, Christopher French, Joint universal modular plasmids (JUMP): a flexible vector platform for synthetic biology, Synthetic Biology, Volume 6, Issue 1, 2021, ysab003, https://doi.org/10.1093/synbio/ysab003",
+  "role": "Plasmid Vector",
+  "usageCount": 3,
+  "seqLen": 3117,
+  "slug": "bba-j428347",
+  "status": "published"
+ },
+ "BBa_J428330": {
+  "_error": "max_retries"
+ },
+ "BBa_J428342": {
+  "_error": "max_retries"
+ },
+ "BBa_J428341": {
+  "_error": "max_retries"
+ },
+ "BBa_J428351": {
+  "title": "pJUMP27-1A KanR Type IIS Level 1 vector. Origin pSC101 (low copy number)",
+  "description": "pJUMP27-1A KanR Type IIS Level 1 vector. Origin pSC101 (low copy number)",
+  "source": "Marcos Valenzuela-Ortega, Christopher French, Joint universal modular plasmids (JUMP): a flexible vector platform for synthetic biology, Synthetic Biology, Volume 6, Issue 1, 2021, ysab003, https://doi.org/10.1093/synbio/ysab003",
+  "role": "Plasmid Vector",
+  "usageCount": 1,
+  "seqLen": 3055,
+  "slug": "bba-j428351",
+  "status": "published"
+ },
+ "BBa_J428352": {
+  "title": "pJUMP27ts-1A KanR Type IIS Level 1 vector. Thermosensitive origin pSC101 (low copy number)",
+  "description": "pJUMP27-1A KanR Type IIS Level 1 vector. Thermosensitive origin pSC101 (low copy number)",
+  "source": "Marcos Valenzuela-Ortega, Christopher French, Joint universal modular plasmids (JUMP): a flexible vector platform for synthetic biology, Synthetic Biology, Volume 6, Issue 1, 2021, ysab003, https://doi.org/10.1093/synbio/ysab003",
+  "role": "Plasmid Vector",
+  "usageCount": 0,
+  "seqLen": 3055,
+  "slug": "bba-j428352",
+  "status": "published"
+ },
+ "BBa_J428355": {
+  "title": "pJUMP29-1D Prime KanR Type IIS Level 1 vector for D modules",
+  "description": "pJUMP29-1D' KanR Type IIS Level 1 vector for D modules\n\nOriV 9 (pBBR322/ROP; medium copy number)",
+  "source": "Marcos Valenzuela-Ortega, Christopher French, Joint universal modular plasmids (JUMP): a flexible vector platform for synthetic biology, Synthetic Biology, Volume 6, Issue 1, 2021, ysab003, https://doi.org/10.1093/synbio/ysab003",
+  "role": "Plasmid Vector",
+  "usageCount": 0,
+  "seqLen": 2984,
+  "slug": "bba-j428355",
+  "status": "published"
+ },
+ "BBa_J428353": {
+  "title": "pJUMP28-1A KanR Type IIS Level 1 vector. Origin pUC (high copy number)",
+  "description": "pJUMP28-1A KanR Type IIS Level 1 vector. Origin pUC (high copy number)",
+  "source": "Marcos Valenzuela-Ortega, Christopher French, Joint universal modular plasmids (JUMP): a flexible vector platform for synthetic biology, Synthetic Biology, Volume 6, Issue 1, 2021, ysab003, https://doi.org/10.1093/synbio/ysab003",
+  "role": "Plasmid Vector",
+  "usageCount": 2,
+  "seqLen": 2524,
+  "slug": "bba-j428353",
+  "status": "published"
+ },
+ "BBa_J428348": {
+  "title": "pJUMP24-1A KanR Type IIS Level 1 vector. Origin pRO1600/ColE1.",
+  "description": "pJUMP24-1A KanR Type IIS Level 1 vector. Origin pRO1600/ColE1 (E.coli - Pseudomonas shuttle)",
+  "source": "Marcos Valenzuela-Ortega, Christopher French, Joint universal modular plasmids (JUMP): a flexible vector platform for synthetic biology, Synthetic Biology, Volume 6, Issue 1, 2021, ysab003, https://doi.org/10.1093/synbio/ysab003",
+  "role": "Plasmid Vector",
+  "usageCount": 1,
+  "seqLen": 3564,
+  "slug": "bba-j428348",
+  "status": "published"
+ },
+ "BBa_J428350": {
+  "_error": "max_retries"
+ },
+ "BBa_J428349": {
+  "_error": "max_retries"
+ },
+ "BBa_J428356": {
+  "_error": "max_retries"
+ },
+ "BBa_J428358": {
+  "_error": "max_retries"
+ },
+ "BBa_J428357": {
+  "_error": "max_retries"
+ },
+ "BBa_J428361": {
+  "_error": "max_retries"
+ },
+ "BBa_J428363": {
+  "_error": "max_retries"
+ },
+ "BBa_J428362": {
+  "_error": "max_retries"
+ },
+ "BBa_J428364": {
+  "_error": "max_retries"
+ },
+ "BBa_J428366": {
+  "_error": "max_retries"
+ },
+ "BBa_J428365": {
+  "_error": "max_retries"
+ },
+ "BBa_J428367": {
+  "_error": "max_retries"
+ },
+ "BBa_J428369": {
+  "_error": "max_retries"
+ },
+ "BBa_J428368": {
+  "_error": "max_retries"
+ },
+ "BBa_J428370": {
+  "_error": "max_retries"
+ },
+ "BBa_J428371": {
+  "_error": "max_retries"
+ },
+ "BBa_J428373": {
+  "_error": "max_retries"
+ },
+ "BBa_J428372": {
+  "_error": "max_retries"
+ },
+ "BBa_J428374": {
+  "_error": "max_retries"
+ },
+ "BBa_J428375": {
+  "_error": "max_retries"
+ },
+ "BBa_J428381": {
+  "_error": "max_retries"
+ },
+ "BBa_J428384": {
+  "_error": "max_retries"
+ },
+ "BBa_J428382": {
+  "_error": "max_retries"
+ },
+ "BBa_J428383": {
+  "_error": "max_retries"
+ },
+ "BBa_J428385": {
+  "_error": "max_retries"
+ },
+ "BBa_J428386": {
+  "_error": "max_retries"
+ },
+ "BBa_J428387": {
+  "_error": "max_retries"
+ },
+ "BBa_J433000": {
+  "_error": "max_retries"
+ },
+ "BBa_J428388": {
+  "_error": "max_retries"
+ },
+ "BBa_J433001": {
+  "_error": "max_retries"
+ },
+ "BBa_J433002": {
+  "_error": "max_retries"
+ },
+ "BBa_J433003": {
+  "_error": "max_retries"
+ },
+ "BBa_J433004": {
+  "_error": "max_retries"
+ },
+ "BBa_J433005": {
+  "_error": "max_retries"
+ },
+ "BBa_J433006": {
+  "_error": "max_retries"
+ },
+ "BBa_J433011": {
+  "_error": "max_retries"
+ },
+ "BBa_J433012": {
+  "_error": "max_retries"
+ },
+ "BBa_J433013": {
+  "_error": "max_retries"
+ },
+ "BBa_J433016": {
+  "_error": "max_retries"
+ },
+ "BBa_J433018": {
+  "_error": "max_retries"
+ },
+ "BBa_J433021": {
+  "_error": "max_retries"
+ },
+ "BBa_J433019": {
+  "_error": "max_retries"
+ },
+ "BBa_J433026": {
+  "_error": "max_retries"
+ },
+ "BBa_J433023": {
+  "_error": "max_retries"
+ },
+ "BBa_J433029": {
+  "_error": "max_retries"
+ },
+ "BBa_J433040": {
+  "_error": "max_retries"
+ },
+ "BBa_J433041": {
+  "_error": "max_retries"
+ },
+ "BBa_J433042": {
+  "_error": "max_retries"
+ },
+ "BBa_J433043": {
+  "_error": "max_retries"
+ },
+ "BBa_J433045": {
+  "_error": "max_retries"
+ },
+ "BBa_J433046": {
+  "_error": "max_retries"
+ },
+ "BBa_J433047": {
+  "_error": "max_retries"
+ },
+ "BBa_J433048": {
+  "_error": "max_retries"
+ },
+ "BBa_J433049": {
+  "_error": "max_retries"
+ },
+ "BBa_J433050": {
+  "_error": "max_retries"
+ },
+ "BBa_J433051": {
+  "_error": "max_retries"
+ },
+ "BBa_J433053": {
+  "_error": "max_retries"
+ },
+ "BBa_J433054": {
+  "_error": "max_retries"
+ },
+ "BBa_J433055": {
+  "_error": "max_retries"
+ },
+ "BBa_J433066": {
+  "_error": "max_retries"
+ },
+ "BBa_J433111": {
+  "_error": "max_retries"
+ },
+ "BBa_J433112": {
+  "_error": "max_retries"
+ },
+ "BBa_J433113": {
+  "_error": "max_retries"
+ },
+ "BBa_J433116": {
+  "_error": "max_retries"
+ },
+ "BBa_J433118": {
+  "_error": "max_retries"
+ },
+ "BBa_J433117": {
+  "_error": "max_retries"
+ },
+ "BBa_J433209": {
+  "_error": "max_retries"
+ },
+ "BBa_J434001": {
+  "_error": "max_retries"
+ },
+ "BBa_J434002": {
+  "_error": "max_retries"
+ },
+ "BBa_J434003": {
+  "_error": "max_retries"
+ },
+ "BBa_J434004": {
+  "_error": "max_retries"
+ },
+ "BBa_J434005": {
+  "_error": "max_retries"
+ },
+ "BBa_J434007": {
+  "_error": "max_retries"
+ },
+ "BBa_J434008": {
+  "_error": "max_retries"
+ },
+ "BBa_J434100": {
+  "_error": "max_retries"
+ },
+ "BBa_J434101": {
+  "_error": "max_retries"
+ },
+ "BBa_J434102": {
+  "_error": "max_retries"
+ },
+ "BBa_J434103": {
+  "_error": "max_retries"
+ },
+ "BBa_J434104": {
+  "_error": "max_retries"
+ },
+ "BBa_J434105": {
+  "_error": "max_retries"
+ },
+ "BBa_J434106": {
+  "_error": "max_retries"
+ },
+ "BBa_J434108": {
+  "_error": "max_retries"
+ },
+ "BBa_J434109": {
+  "_error": "max_retries"
+ }
+}

@@ -1,0 +1,8 @@
+desktop.ini
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+iGEM_Distribution_Kit_Interactive_Atlas.html
+*.csv
+*.xlsx
