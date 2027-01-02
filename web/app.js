@@ -19,6 +19,26 @@
     });
   });
 
+  const APP_CATS = DATA.appCategories || [];
+  const APP_CAT_BY_ID = {};
+  const APP_SUB_BY_ID = {};
+  APP_CATS.forEach((ac) => {
+    APP_CAT_BY_ID[ac.id] = ac;
+    ac.subcategories.forEach((s) => {
+      APP_SUB_BY_ID[s.id] = { ...s, appCatId: ac.id, appCatColor: ac.color };
+    });
+  });
+
+  const HOST_GROUPS = [
+    { id: "all", zh: "全部底盤", en: "All Chassis" },
+    { id: "ecoli", zh: "E. coli", en: "E. coli" },
+    { id: "yeast", zh: "酵母 (Yeast)", en: "Yeast" },
+    { id: "bsub", zh: "枯草桿菌 (B. subtilis)", en: "B. subtilis" },
+    { id: "mammalian", zh: "哺乳類細胞", en: "Mammalian" },
+    { id: "plant", zh: "植物 / 農桿菌", en: "Plants" },
+    { id: "cellfree", zh: "無細胞 (Cell-Free)", en: "Cell-Free" },
+  ];
+
   const RESISTANCE_COLORS = {
     chloramphenicol: "#10b981",
     ampicillin: "#3b82f6",
@@ -36,15 +56,31 @@
       kitLabel: "來源：",
       allYears: "全部",
       sidebarLabel: "導覽與分類順序",
+      sidebarAppLabel: "依應用場景導覽（10 大應用）",
+      navModeType: "🧩 依元件性質",
+      navModeApp: "🧭 依應用分類",
       sidebarNote: "整合 iGEM 2022–2026 Kits、SubtiToolKit、GEMS-Taiwan (2022–2026) 獨特元件與學術文獻。",
       overviewNav: "總覽與分類導引",
+      appOverviewNav: "應用總覽導引",
       plateNav: "Plate Map 互動盤位圖",
       platesUnit: "盤",
       partsUnit: "個元件",
       catPrefix: "第",
       catSuffix: "類",
+      appPrefix: "應用",
       heroBtnStart: "從 1. 模組化選殖系統開始瀏覽 →",
+      heroBtnApp: "🧭 切換至「依應用分類」瀏覽（10 大應用）",
       heroBtnPlate: "🗺 直接檢視 Plate Map 盤位圖",
+      appHeroTitle: "依應用場景導覽（10 大應用 × 34 子類）",
+      appHeroDesc: "從「你想達成的實驗與工程目標」出發，將全部 1,100 個元件重新對應至 DNA 組裝、分生試劑自製、蛋白表現與純化、生物感測與光遺傳、訊號輸出、CRISPR 編輯、塑膠降解、農業生技、生物安全與代謝/無細胞平台，同時保留原本依分子性質的分類檢視。",
+      appHeroBtnStart: "從 1. DNA 組裝與選殖建構開始 →",
+      appHeroBtnType: "🧩 切換回「依元件性質」分類",
+      appUseCaseLabel: "適用場景：",
+      hostFilterLabel: "目標底盤篩選：",
+      crossToggleLabel: (n) => `+ 含跨應用關聯元件 (+${n})`,
+      crossBadge: "跨應用關聯",
+      emptySwitchAll: (n) => `切換至「全部來源」查看此類全部 ${n} 個元件`,
+      colorApp: "依 10 大應用場景著色",
       heroDesc: "依合成生物學設計邏輯分為八大類別：模組化選殖系統、同宿主基礎調控元件、獨立報導基因主頁與五大子類、細分分子生物工具與塑膠降解酵素、CRISPR、群體感應 (QS)、依誘導物分類之條件式誘導系統，以及完整互動 Plate Map。",
       allSubTab: "全部 / 主頁",
       showingParts: (n) => `顯示 <strong>${n}</strong> 個元件（點擊任一卡片檢視詳細文獻參數、關聯搭配元件與盤位）`,
@@ -80,15 +116,31 @@
       kitLabel: "Source:",
       allYears: "All",
       sidebarLabel: "Navigation & Categories",
+      sidebarAppLabel: "Browse by Application (10 Domains)",
+      navModeType: "🧩 By Part Type",
+      navModeApp: "🧭 By Application",
       sidebarNote: "Integrated iGEM 2022–2026 Kits, SubtiToolKit, GEMS-Taiwan (2022–2026) & literature.",
       overviewNav: "Overview & Guide",
+      appOverviewNav: "Applications Overview",
       plateNav: "Interactive Plate Map",
       platesUnit: "plates",
       partsUnit: "parts",
       catPrefix: "Cat.",
       catSuffix: "",
+      appPrefix: "App",
       heroBtnStart: "Start with 1. Modular Cloning Systems →",
+      heroBtnApp: "🧭 Browse by Application (10 Domains)",
       heroBtnPlate: "🗺 Jump to Interactive Plate Map",
+      appHeroTitle: "Browse by Application (10 Domains × 34 Subcategories)",
+      appHeroDesc: "Organized around what you want to build—DNA assembly, DIY lab enzymes, protein production & purification, biosensing & optogenetics, readout & calibration, CRISPR editing, plastic degradation, agri-biotech & biocontrol, biosafety/biofilms, and metabolic/cell-free platforms—while preserving the original part-type taxonomy.",
+      appHeroBtnStart: "Start with 1. DNA Assembly & Cloning →",
+      appHeroBtnType: "🧩 Switch to Part-Type View",
+      appUseCaseLabel: "Use Case:",
+      hostFilterLabel: "Target Chassis:",
+      crossToggleLabel: (n) => `+ Include Cross-Cutting Parts (+${n})`,
+      crossBadge: "Cross-App",
+      emptySwitchAll: (n) => `Switch to "All Sources" to view all ${n} parts in this domain`,
+      colorApp: "Application Domain (10 Groups)",
       heroDesc: "Structured into 8 categories: Modular Cloning Systems, Same-Host Regulatory Parts, Reporters (with dedicated comparison home page), Sub-classified Molecular & Plastic-Degrading Enzymes, CRISPR-Cas, Quorum Sensing, Inducer-Specific Inducible Systems, and interactive Plate Maps.",
       allSubTab: "Overview / All",
       showingParts: (n) => `Showing <strong>${n}</strong> parts (click any card for literature specs, companion parts & plate locations)`,
@@ -123,11 +175,14 @@
   const state = {
     lang: localStorage.getItem("igem_lang") || "zh",
     dark: localStorage.getItem("igem_dark") === "1",
+    navMode: localStorage.getItem("igem_navmode") || "type", // 'type' | 'app'
     source: "igem", // 'igem' | 'stk' | 'gems' | 'all'
     igemYear: "2026", // '2026' | '2025' | '2024' | '2022' | 'all'
     gemsYear: "all",  // '2026' | '2025' | '2024' | '2023' | '2022' | 'all'
-    view: "overview",
+    view: localStorage.getItem("igem_navmode") === "app" ? "app_overview" : "overview",
     subcat: "all",
+    appHost: "all",
+    includeCrossApp: false,
     cloningRole: "all",
     search: "",
     plateYear: "2026",
@@ -165,7 +220,19 @@
     document.getElementById("sourceAllBtn").textContent = ui.allYears;
     const kl = document.getElementById("kitSwitcherLbl");
     if (kl) kl.textContent = ui.kitLabel;
-    document.getElementById("sidebarLabel").textContent = ui.sidebarLabel;
+    document.getElementById("sidebarLabel").textContent = state.navMode === "app" ? ui.sidebarAppLabel : ui.sidebarLabel;
+    const typeBtn = document.getElementById("navModeTypeBtn");
+    const appBtn = document.getElementById("navModeAppBtn");
+    if (typeBtn) {
+      typeBtn.textContent = ui.navModeType;
+      typeBtn.classList.toggle("active", state.navMode === "type");
+      typeBtn.setAttribute("aria-selected", String(state.navMode === "type"));
+    }
+    if (appBtn) {
+      appBtn.textContent = ui.navModeApp;
+      appBtn.classList.toggle("active", state.navMode === "app");
+      appBtn.setAttribute("aria-selected", String(state.navMode === "app"));
+    }
     document.getElementById("sidebarNote").textContent = ui.sidebarNote;
     themeBtn.textContent = state.dark ? ui.themeLight : ui.themeDark;
     langBtn.textContent = ui.langBtn;
@@ -253,10 +320,55 @@
     if ((p.collection || "").toLowerCase().includes(ql)) return true;
     if ((p.summaryZh || "").toLowerCase().includes(ql) || (p.summaryEn || "").toLowerCase().includes(ql)) return true;
     if ((p.hostZh || "").toLowerCase().includes(ql) || (p.hostEn || "").toLowerCase().includes(ql)) return true;
+    const ac = APP_CAT_BY_ID[p.appCategory];
+    const asub = APP_SUB_BY_ID[p.appSubcategory];
+    if (ac && ((ac.title_zh || "").toLowerCase().includes(ql) || (ac.title_en || "").toLowerCase().includes(ql))) return true;
+    if (asub && ((asub.title_zh || "").toLowerCase().includes(ql) || (asub.title_en || "").toLowerCase().includes(ql))) return true;
     const sp = state.lang === "zh" ? p.specsZh : p.specsEn;
     if (sp && Object.values(sp).some((v) => String(v).toLowerCase().includes(ql))) return true;
     if (p.locations && p.locations.some((l) => l.well.toLowerCase() === ql)) return true;
+    if (p.needsDetail && (ql.includes("待補充") || ql === "tbd" || ql.includes("pending"))) return true;
     return false;
+  }
+
+  // ---------- Scientific Taxa Auto-Italicizer (ICN / ICNP Standard) ----------
+  const TAXA_RE = /\b(Escherichia coli|Bacillus subtilis|Bacillus halodurans|Bacillus thuringiensis|Saccharomyces cerevisiae|Pichia pastoris|Komagataella phaffii|Pseudomonas aeruginosa|Pseudomonas putida|Ideonella sakaiensis|Thermobifida fusca|Streptococcus pyogenes|Leptotrichia wadei|Agrobacterium tumefaciens|Vibrio fischeri|Photinus pyralis|Photorhabdus luminescens|Renilla reniformis|Gaussia princeps|Aequorea victoria|Acropora fragilis|Acropora millepora|Anemonia sulcata|Anemonia majano|Stylophora pistillata|Arabidopsis thaliana|Nicotiana benthamiana|Aspergillus niger|Bradyrhizobium japonicum|Cellulomonas fimi|Clostridium thermocellum|Drosophila melanogaster|Echinophyllia echinata|Entacmaea quadricolor|Geobacillus stearothermophilus|Montipora efflorescens|Montipora millepora|Pyrococcus furiosus|Pyrococcus woesei|Rhizobium leguminosarum|Thermococcus kodakarensis|Thermococcus litoralis|Thermus aquaticus|Thermus thermophilus|[EBSKPACLNTVWIGMRH]\.\s+(?:coli|subtilis|amyloliquefaciens|cereus|japonicum|megaterium|cerevisiae|aureus|coelicolor|pyogenes|pastoris|aeruginosa|fluorescens|putida|phaffii|naganishii|tumefaciens|glutamicum|cruciata|fermentati|lactis|wadei|benthamiana|fusca|kodakarensis|litoralis|thermophilus|cholerae|fischeri|vulnificus|ciferrii|sakaiensis|thaliana|victoria|reniformis|princeps|pyralis|furiosus|aquaticus|sapiens|stearothermophilus)|Agrobacterium|Arabidopsis|Pichia|Pseudomonas|Bacillus|Escherichia|Drosophila|Aspergillus|Kluyveromyces|Lactococcus|Pyrococcus|Staphylococcus|Sulfolobus|Thermococcus|Cupriavidus|Renilla|Gaussia)\b/g;
+
+  function italicizeTaxaInDOM(rootEl) {
+    if (!rootEl) return;
+    const SKIP_TAGS = new Set(["CODE", "PRE", "SCRIPT", "STYLE", "INPUT", "TEXTAREA", "SELECT", "OPTION", "EM", "I", "SVG"]);
+    const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !TAXA_RE.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+        TAXA_RE.lastIndex = 0;
+        let cur = node.parentNode;
+        while (cur && cur !== rootEl) {
+          if (SKIP_TAGS.has(cur.tagName)) return NodeFilter.FILTER_REJECT;
+          cur = cur.parentNode;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    const targets = [];
+    let n;
+    while ((n = walker.nextNode())) targets.push(n);
+    targets.forEach((textNode) => {
+      const text = textNode.nodeValue;
+      TAXA_RE.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let lastIdx = 0;
+      let m;
+      while ((m = TAXA_RE.exec(text)) !== null) {
+        if (m.index > lastIdx) frag.appendChild(document.createTextNode(text.slice(lastIdx, m.index)));
+        const em = document.createElement("em");
+        em.className = "taxon";
+        em.textContent = m[0];
+        frag.appendChild(em);
+        lastIdx = m.index + m[0].length;
+      }
+      if (lastIdx < text.length) frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+      if (textNode.parentNode) textNode.parentNode.replaceChild(frag, textNode);
+    });
   }
 
   function getResColor(res) {
@@ -269,27 +381,45 @@
   function renderSidebar() {
     const ui = t();
     const parts = getFilteredParts();
+    const isApp = state.navMode === "app";
     const counts = {};
-    parts.forEach((p) => (counts[p.category] = (counts[p.category] || 0) + 1));
+    parts.forEach((p) => {
+      const k = isApp ? p.appCategory : p.category;
+      counts[k] = (counts[k] || 0) + 1;
+    });
 
+    const ovView = isApp ? "app_overview" : "overview";
+    const ovLabel = isApp ? ui.appOverviewNav : ui.overviewNav;
     let html = `
-      <button class="nav-item ${state.view === "overview" ? "active" : ""}" data-view="overview">
-        <span class="nav-num" style="background:#334155">🏠</span>
-        <span class="nav-label">${esc(ui.overviewNav)}</span>
+      <button class="nav-item ${state.view === ovView ? "active" : ""}" data-view="${ovView}">
+        <span class="nav-num" style="background:${isApp ? "#0f766e" : "#334155"}">${isApp ? "🧭" : "🏠"}</span>
+        <span class="nav-label">${esc(ovLabel)}</span>
         <span class="nav-count">${parts.length}</span>
       </button>
       <div class="nav-divider"></div>
     `;
 
-    DATA.categories.forEach((cat) => {
-      html += `
-        <button class="nav-item ${state.view === cat.id ? "active" : ""}" data-view="${cat.id}">
-          <span class="nav-num" style="background:${cat.color}">${cat.num}</span>
-          <span class="nav-label">${esc(L(cat, "title"))}</span>
-          <span class="nav-count">${counts[cat.id] || 0}</span>
-        </button>
-      `;
-    });
+    if (isApp) {
+      APP_CATS.forEach((ac) => {
+        html += `
+          <button class="nav-item ${state.view === ac.id ? "active" : ""}" data-view="${ac.id}">
+            <span class="nav-num" style="background:${ac.color}">${ac.num}</span>
+            <span class="nav-label">${ac.icon} ${esc(L(ac, "title"))}</span>
+            <span class="nav-count">${counts[ac.id] || 0}</span>
+          </button>
+        `;
+      });
+    } else {
+      DATA.categories.forEach((cat) => {
+        html += `
+          <button class="nav-item ${state.view === cat.id ? "active" : ""}" data-view="${cat.id}">
+            <span class="nav-num" style="background:${cat.color}">${cat.num}</span>
+            <span class="nav-label">${esc(L(cat, "title"))}</span>
+            <span class="nav-count">${counts[cat.id] || 0}</span>
+          </button>
+        `;
+      });
+    }
 
     const plateYr = state.source === "stk" ? "STK" : (state.source === "igem" && state.igemYear !== "all" ? state.igemYear : state.plateYear);
     const plateCount = Object.keys(DATA.plates[plateYr] || {}).length;
@@ -312,6 +442,8 @@
       btn.onclick = () => {
         state.view = btn.dataset.view;
         state.subcat = "all";
+        state.appHost = "all";
+        state.includeCrossApp = false;
         state.cloningRole = "all";
         state.highlightWell = null;
         if (state.view === "platemap") {
@@ -344,6 +476,7 @@
         <p>${esc(ui.heroDesc)}</p>
         <div class="hero-actions">
           <button class="btn-primary" id="heroStartBtn">${esc(ui.heroBtnStart)}</button>
+          <button class="btn-app-highlight" id="heroAppBtn">${esc(ui.heroBtnApp)}</button>
           <button class="btn-outline-light" id="heroPlateBtn">${esc(ui.heroBtnPlate)}</button>
         </div>
       </section>
@@ -383,20 +516,295 @@
 
     mainEl.innerHTML = html;
     document.getElementById("heroStartBtn").onclick = () => { state.view = "cloning"; state.subcat = "all"; render(); };
+    document.getElementById("heroAppBtn").onclick = () => { switchNavMode("app"); };
     document.getElementById("heroPlateBtn").onclick = () => { state.view = "platemap"; render(); };
     mainEl.querySelectorAll("[data-goto]").forEach((el) => {
       el.onclick = () => { state.view = el.dataset.goto; state.subcat = "all"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
     });
   }
 
+  // ---------- Application-Oriented Overview ----------
+  function switchNavMode(mode, targetView, targetSub) {
+    state.navMode = mode;
+    localStorage.setItem("igem_navmode", mode);
+    state.subcat = targetSub || "all";
+    state.appHost = "all";
+    state.includeCrossApp = false;
+    state.cloningRole = "all";
+    state.search = "";
+    searchInput.value = "";
+    clearSearchBtn.classList.add("hidden");
+    if (targetView) {
+      state.view = targetView;
+    } else {
+      state.view = mode === "app" ? "app_overview" : "overview";
+    }
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderAppOverview() {
+    const ui = t();
+    const parts = getFilteredParts();
+    const counts = {};
+    const subCounts = {};
+    const allSourceCounts = {};
+    DATA.parts.forEach((p) => {
+      allSourceCounts[p.appCategory] = (allSourceCounts[p.appCategory] || 0) + 1;
+    });
+    parts.forEach((p) => {
+      counts[p.appCategory] = (counts[p.appCategory] || 0) + 1;
+      subCounts[p.appSubcategory] = (subCounts[p.appSubcategory] || 0) + 1;
+    });
+
+    const yrTitle = `${ui.appHeroTitle} · ${getActiveSourceLabel()}`;
+    let html = `
+      <section class="hero-banner app-hero">
+        <h1>🧭 ${esc(yrTitle)}</h1>
+        <p>${esc(ui.appHeroDesc)}</p>
+        <div class="hero-actions">
+          <button class="btn-primary" id="appHeroStartBtn">${esc(ui.appHeroBtnStart)}</button>
+          <button class="btn-outline-light" id="appHeroTypeBtn">${esc(ui.appHeroBtnType)}</button>
+          <button class="btn-outline-light" id="appHeroPlateBtn">${esc(ui.heroBtnPlate)}</button>
+        </div>
+      </section>
+      <div class="overview-grid">
+    `;
+
+    APP_CATS.forEach((ac) => {
+      const cnt = counts[ac.id] || 0;
+      const totCnt = allSourceCounts[ac.id] || 0;
+      const countText = cnt === totCnt || state.source === "all"
+        ? `${cnt} ${ui.partsUnit}`
+        : `${cnt} / ${totCnt} ${ui.partsUnit}`;
+      const subs = ac.subcategories.map((s) => `
+        <span class="sub-tag clickable" data-goto-app="${ac.id}" data-goto-sub="${s.id}">
+          ${esc(L(s, "title").split("(")[0].trim())} (${subCounts[s.id] || 0})
+        </span>
+      `).join("");
+      html += `
+        <article class="cat-overview-card" data-goto-app="${ac.id}">
+          <div class="cat-card-top">
+            <span class="cat-pill-num" style="background:${ac.color}">${ac.icon} ${ui.appPrefix} ${ac.num}</span>
+            <span class="cat-card-count">${esc(countText)}</span>
+          </div>
+          <h3>${esc(L(ac, "title"))}</h3>
+          <div class="app-usecase-box" style="border-left-color:${ac.color}">
+            <strong>${esc(ui.appUseCaseLabel)}</strong>${esc(L(ac, "useCase"))}
+          </div>
+          <div class="sub-tags">${subs}</div>
+        </article>
+      `;
+    });
+
+    html += `</div>`;
+    mainEl.innerHTML = html;
+
+    document.getElementById("appHeroStartBtn").onclick = () => {
+      state.view = APP_CATS[0]?.id || "app_dna_assembly";
+      state.subcat = "all";
+      state.appHost = "all";
+      render();
+    };
+    document.getElementById("appHeroTypeBtn").onclick = () => switchNavMode("type");
+    document.getElementById("appHeroPlateBtn").onclick = () => { state.view = "platemap"; render(); };
+
+    mainEl.querySelectorAll("[data-goto-sub]").forEach((el) => {
+      el.onclick = (e) => {
+        e.stopPropagation();
+        state.view = el.dataset.gotoApp;
+        state.subcat = el.dataset.gotoSub;
+        state.appHost = "all";
+        state.includeCrossApp = false;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+    });
+    mainEl.querySelectorAll("article[data-goto-app]").forEach((el) => {
+      el.onclick = () => {
+        state.view = el.dataset.gotoApp;
+        state.subcat = "all";
+        state.appHost = "all";
+        state.includeCrossApp = false;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+    });
+  }
+
+  // ---------- Application Category View ----------
+  function renderAppCategoryView(appCatId) {
+    const ui = t();
+    const ac = APP_CAT_BY_ID[appCatId];
+    if (!ac) return renderAppOverview();
+
+    const filteredAll = getFilteredParts();
+    const primaryParts = filteredAll.filter((p) => p.appCategory === appCatId);
+    const crossParts = filteredAll.filter((p) => p.appCategory !== appCatId && (p.appTags || []).includes(appCatId));
+    const allSourceTotal = DATA.parts.filter((p) => p.appCategory === appCatId).length;
+
+    const subCounts = {};
+    primaryParts.forEach((p) => (subCounts[p.appSubcategory] = (subCounts[p.appSubcategory] || 0) + 1));
+
+    let baseList = state.subcat === "all"
+      ? (state.includeCrossApp ? [...primaryParts, ...crossParts] : primaryParts)
+      : primaryParts.filter((p) => p.appSubcategory === state.subcat);
+
+    // Compute host counts on current baseList
+    const hostCounts = {};
+    baseList.forEach((p) => {
+      const hg = p.hostGroup || "ecoli";
+      hostCounts[hg] = (hostCounts[hg] || 0) + 1;
+    });
+    if (state.appHost !== "all" && !hostCounts[state.appHost]) {
+      state.appHost = "all";
+    }
+    const displayed = state.appHost === "all"
+      ? baseList
+      : baseList.filter((p) => (p.hostGroup || "ecoli") === state.appHost);
+
+    const activeSubObj = state.subcat !== "all" ? APP_SUB_BY_ID[state.subcat] : null;
+    const hostPills = HOST_GROUPS
+      .filter((h) => h.id === "all" || hostCounts[h.id])
+      .map((h) => {
+        const cnt = h.id === "all" ? baseList.length : hostCounts[h.id];
+        const lbl = state.lang === "zh" ? h.zh : h.en;
+        return `<button class="host-filter-pill ${state.appHost === h.id ? "active" : ""}" data-apphost="${h.id}">${esc(lbl)} (${cnt})</button>`;
+      }).join("");
+
+    let html = `
+      <section class="section-header" style="border-left-color:${ac.color}">
+        <h1><span class="cat-pill-num" style="background:${ac.color}">${ac.icon} ${ui.appPrefix} ${ac.num}</span> ${esc(L(ac, "title"))}</h1>
+        <div class="section-subtitle">${esc(L(ac, "subtitle"))}</div>
+        <p class="section-overview">${esc(L(ac, "overview"))}</p>
+        <div class="usecase-callout">🎯 <strong>${esc(ui.appUseCaseLabel)}</strong>${esc(activeSubObj ? L(activeSubObj, "desc") : L(ac, "useCase"))}</div>
+      </section>
+
+      <div class="subcat-bar">
+        <button class="subcat-pill ${state.subcat === "all" ? "active" : ""}" data-appsub="all">${esc(ui.allSubTab)} (${primaryParts.length})</button>
+        ${ac.subcategories.map((s) => `
+          <button class="subcat-pill ${state.subcat === s.id ? "active" : ""}" data-appsub="${s.id}">
+            ${esc(L(s, "title").split("(")[0].trim())} (${subCounts[s.id] || 0})
+          </button>
+        `).join("")}
+      </div>
+
+      <div class="host-filter-bar">
+        <span class="host-filter-lbl">🧫 ${esc(ui.hostFilterLabel)}</span>
+        ${hostPills}
+        ${state.subcat === "all" && crossParts.length ? `
+          <button class="cross-toggle-btn ${state.includeCrossApp ? "active" : ""}" id="crossToggleBtn">
+            ${esc(ui.crossToggleLabel(crossParts.length))}
+          </button>
+        ` : ""}
+      </div>
+    `;
+
+    // Contextual interactive visualizers inside matching application views
+    if (appCatId === "app_dna_assembly" && state.subcat === "all") {
+      html += renderMoCloTableHTML();
+    } else if (appCatId === "app_readout" && (state.subcat === "all" || state.subcat === "app_read_fp" || state.subcat === "app_read_luc")) {
+      html += renderSpectrumHTML(displayed);
+    } else if (appCatId === "app_protein_prod" && state.subcat === "app_prot_sec") {
+      html += renderComparisonPanel("secretion");
+    } else if (appCatId === "app_protein_prod" && state.subcat === "app_prot_tune") {
+      html += renderComparisonPanel("promoters");
+    }
+
+    let gridHtml = "";
+    if (displayed.length) {
+      gridHtml = displayed.map((p) => {
+        const card = renderPartCard(p);
+        if (p.appCategory !== appCatId) {
+          return card.replace('<div class="part-meta-row">', `<div class="part-meta-row"><span class="meta-chip cross-tag-chip">🔗 ${esc(ui.crossBadge)}</span>`);
+        }
+        return card;
+      }).join("");
+    } else {
+      gridHtml = `
+        <div class="empty-state-box">
+          <p>${esc(ui.noParts)}</p>
+          ${state.source !== "all" && allSourceTotal > 0 ? `<button class="empty-switch-btn" id="emptySwitchAllBtn">${esc(ui.emptySwitchAll(allSourceTotal))}</button>` : ""}
+        </div>
+      `;
+    }
+
+    html += `
+      <div class="parts-toolbar"><span>${ui.showingParts(displayed.length)}</span></div>
+      <div class="parts-grid">${gridHtml}</div>
+    `;
+
+    mainEl.innerHTML = html;
+
+    mainEl.querySelectorAll("[data-appsub]").forEach((btn) => {
+      btn.onclick = () => {
+        state.subcat = btn.dataset.appsub;
+        state.appHost = "all";
+        renderAppCategoryView(appCatId);
+      };
+    });
+    mainEl.querySelectorAll("[data-apphost]").forEach((btn) => {
+      btn.onclick = () => {
+        state.appHost = btn.dataset.apphost;
+        renderAppCategoryView(appCatId);
+      };
+    });
+    const crossBtn = document.getElementById("crossToggleBtn");
+    if (crossBtn) {
+      crossBtn.onclick = () => {
+        state.includeCrossApp = !state.includeCrossApp;
+        renderAppCategoryView(appCatId);
+      };
+    }
+    const emptySwitchBtn = document.getElementById("emptySwitchAllBtn");
+    if (emptySwitchBtn) {
+      emptySwitchBtn.onclick = () => {
+        state.source = "all";
+        document.querySelectorAll("#sourceSwitcher .year-btn").forEach((b) => b.classList.toggle("active", b.dataset.source === "all"));
+        render();
+      };
+    }
+    mainEl.querySelectorAll("[data-comp-key]").forEach((btn) => {
+      btn.onclick = () => {
+        state.compTab[btn.dataset.compKey] = btn.dataset.compId;
+        renderAppCategoryView(appCatId);
+      };
+    });
+    mainEl.querySelectorAll("[data-jump-sub]").forEach((el) => {
+      el.onclick = () => {
+        switchNavMode("type", "cloning", el.dataset.jumpSub);
+      };
+    });
+    bindPartOpeners(mainEl);
+  }
+
   // ---------- Interactive Mechanism Spotlight ----------
   function renderSpotlightHTML(subId) {
     const sp = SPOTLIGHTS[subId];
     if (!sp) return "";
-    const curState = state.spotlightState[subId] ?? 0;
-    const togglesHtml = (sp.toggles || []).length > 1
-      ? `<div class="spotlight-toggles">${sp.toggles.map((tg, i) => `<button class="spot-btn ${i === curState ? "active" : ""}" data-spot-sub="${subId}" data-spot-idx="${i}">${esc(tg[state.lang] || tg.zh)}</button>`).join("")}</div>`
+    const toggles = sp.toggles || [];
+    const curState = Math.min(state.spotlightState[subId] ?? 0, Math.max(0, toggles.length - 1));
+    const zh = state.lang === "zh";
+    const togglesHtml = toggles.length > 1
+      ? `<div class="spotlight-toggles">${toggles.map((tg, i) => `<button class="spot-btn ${i === curState ? "active" : ""}" data-spot-sub="${subId}" data-spot-idx="${i}">${esc(tg[state.lang] || tg.zh)}</button>`).join("")}</div>`
       : "";
+    const stepNote = (sp.stepNotes && sp.stepNotes[curState]) ? sp.stepNotes[curState] : null;
+    const stepHtml = stepNote ? `
+      <div class="spot-step-box">
+        <div class="spot-step-head">
+          <span class="spot-step-badge">${zh ? `步驟 ${curState + 1} / ${toggles.length}` : `Step ${curState + 1} / ${toggles.length}`}</span>
+          <strong>${esc(L(stepNote, "title"))}</strong>
+          ${toggles.length >= 3 ? `
+            <div class="spot-step-nav">
+              <button class="spot-nav-btn" data-spot-sub="${subId}" data-spot-idx="${(curState - 1 + toggles.length) % toggles.length}" title="${zh ? "上一步" : "Previous"}">◀</button>
+              <button class="spot-nav-btn" data-spot-sub="${subId}" data-spot-idx="${(curState + 1) % toggles.length}" title="${zh ? "下一步" : "Next"}">▶</button>
+            </div>` : ""}
+        </div>
+        <p>${esc(L(stepNote, "desc"))}</p>
+      </div>
+    ` : "";
+    const tipText = L(sp, "tip");
+    const tipHtml = tipText ? `<div class="spot-tip-box"><strong>💡 ${zh ? "設計實戰重點：" : "Lab Design Tip:"}</strong> ${esc(tipText)}</div>` : "";
     return `
       <div class="spotlight-card" id="spotlightCard">
         <div class="spotlight-top">
@@ -405,6 +813,8 @@
         </div>
         <p class="spotlight-text">${esc(L(sp, "text"))}</p>
         <div class="spotlight-svg-wrap">${sp.renderSvg(curState, state.lang)}</div>
+        ${stepHtml}
+        ${tipHtml}
       </div>
     `;
   }
@@ -515,6 +925,25 @@
             </tbody>
           </table>
         </div>
+        <div class="principle-ref-grid">
+          <div class="principle-ref-card warn">
+            <h4>⚠️ ${zh ? "4 套不相容組裝語法警示（切勿直接混拼）" : "4 Incompatible Assembly Grammars (Do Not Mix Directly)"}</h4>
+            <ul>
+              <li><strong>${zh ? "標準原核 / 植物 / 酵母 BsaI" : "Standard Prokaryotic / Plant / Yeast"}</strong>：<code>GGAG–TACT–AATG–GCTT–CGCT</code>（JUMP / OYC / uLoop）</li>
+              <li><strong>${zh ? "E. coli 蛋白表現細分語法" : "E. coli Expression Extended Syntax"}</strong>：<code>CCAT / GTCA / TCCA / AGGT / CGGC</code>（融合標籤專用）</li>
+              <li><strong>${zh ? "Asimov 哺乳類專用語法" : "Asimov Mammalian MoClo"}</strong>：<code>GCTT–CAAC–GCAA–CCCA–GAGT–TACA</code></li>
+              <li><strong>${zh ? "經典 BioBrick RFC 10" : "Classic BioBrick RFC 10"}</strong>：<code>EcoRI / XbaI / SpeI / PstI</code>（非 Type IIS，留下 8-bp 疤痕）</li>
+            </ul>
+          </div>
+          <div class="principle-ref-card info">
+            <h4>🔄 ${zh ? "雙質體共轉形：複製起點（Origin）相容性速查" : "Co-Transformation: Plasmid Origin Compatibility Groups"}</h4>
+            <ul>
+              <li><strong>Group A（高拷貝・彼此互斥）</strong>：<code>ColE1 / pUC / pMB1 / pBR322</code>（300–700 拷貝，同組兩質體會互相排擠流失）</li>
+              <li><strong>Group B（中低拷貝・相容 A &amp; C）</strong>：<code>p15A</code>（10–20 拷貝，適合與 ColE1 共轉形表現輔助蛋白/調控子）</li>
+              <li><strong>Group C（極低拷貝・相容 A &amp; B）</strong>：<code>pSC101 / pSC101-ts</code>（~5 拷貝；<code>27ts</code> 溫敏版 30°C 複製、42°C 自動清除）</li>
+            </ul>
+          </div>
+        </div>
       </div>
     `;
   }
@@ -600,6 +1029,14 @@
             </tbody>
           </table>
         </div>
+        <div class="errata-callout">
+          <h4>⚠️ ${zh ? "iGEM 套件報導蛋白 3 大常見命名與分類勘誤提醒" : "3 Common Reporter Naming & Classification Errata in the iGEM Kit"}</h4>
+          <ul>
+            <li><strong>amajLime &amp; meffRed 屬雙功能蛋白</strong>：${zh ? "部分早期表格將其歸類為純色澤蛋白，但實測量子產率高達 QY = 0.24（amajLime）與 QY = 0.56（meffRed），在藍/綠光激發下具明顯螢光，可兼做目視與盤式定量。" : "Sometimes mislisted as non-fluorescent chromoproteins, both exhibit substantial fluorescence (QY 0.24 and 0.56) and work in dual daylight + plate-reader modes."}</li>
+            <li><strong>palmGFP (BBa_J435106) 為 plamGFP 拼誤</strong>：${zh ? "實為 Alieva (2008) 珊瑚螢光蛋白 <code>plamGFP</code>（QY = 0.96，極亮胞質綠螢光），<strong>並非</strong>帶有棕櫚醯化訊號的細胞膜定位 GFP！" : "Original typo for Alieva (2008) coral <code>plamGFP</code> (ultra-bright cytoplasmic GFP, QY = 0.96)—NOT a palmitoylated membrane-targeted GFP!"}</li>
+            <li><strong>跨套件同名元件骨架與抗性不同</strong>：${zh ? "如 <code>EiraCFP</code>、<code>amajLime</code>、<code>gfasPurple</code>、<code>cjBlue</code> 在不同盤位分屬 pOpen_v3 (AmpR) 或 pSB1C5* (CamR)，取用前請核對卡片抗性標示。" : "Duplicates like <code>EiraCFP</code>, <code>amajLime</code>, <code>gfasPurple</code>, and <code>cjBlue</code> sit on different backbones (pOpen_v3 AmpR vs. pSB1C5* CamR)—verify antibiotic resistance before plating."}</li>
+          </ul>
+        </div>
       </div>
     `;
   }
@@ -683,9 +1120,15 @@
     const locChip = yrLocs.length ? `<span class="meta-chip">📍 ${esc(yrLocs[0].plate.replace("Kit ", ""))} ${esc(yrLocs[0].well)}</span>` : "";
     const cutText = p.oh5 || p.oh3 ? `✂ ${p.cutEnzyme}: ${p.oh5 || "?"}···${p.oh3 || "?"}` : `✂ ${p.cutEnzyme || "Type IIS"}`;
     const cutChip = `<span class="cut-chip" title="Enzyme & Overhangs">${esc(cutText)}</span>`;
+    const compChip = p.composition
+      ? `<span class="meta-chip" style="background:rgba(13,148,136,0.14);color:#0f766e;font-weight:700">🧬 ${p.composition.components.length} ${state.lang === "zh" ? "次單元" : "subparts"}</span>`
+      : "";
     const vecChip = p.isVector ? `<span class="meta-chip" style="background:rgba(99,102,241,0.16);color:var(--primary);font-weight:700">⭕ Plasmid Map</span>` : "";
     const specBadge = state.lang === "zh" ? p.specialBadgeZh : p.specialBadgeEn;
     const specChip = specBadge ? `<span class="meta-chip" style="background:rgba(236,72,153,0.14);color:#db2777;font-weight:700">${esc(specBadge)}</span>` : "";
+    const tbdChip = p.needsDetail
+      ? `<span class="tbd-chip" title="${esc(state.lang === "zh" ? p.needsDetailZh : p.needsDetailEn)}">📝 ${state.lang === "zh" ? "待補充" : "TBD"}</span>`
+      : "";
     const sum = state.lang === "zh" ? p.summaryZh : p.summaryEn;
 
     const kitNames = p.years.map((y) => (y === "STK" ? "STK" : y.startsWith("GEMS_") ? y.replace("GEMS_", "GEMS ") : `iGEM ${y}`)).join(" · ");
@@ -699,7 +1142,9 @@
         <div class="part-name">${swatchHtml}<span>${esc(p.name)}</span></div>
         <div class="part-desc">${esc(sum)}</div>
         <div class="part-meta-row">
+          ${tbdChip}
           ${specChip}
+          ${compChip}
           ${cutChip}
           ${vecChip}
           ${metricChip}
@@ -940,6 +1385,14 @@
         const dim = state.plateCatFilter !== "all" && state.plateCatFilter !== c.id ? "dimmed" : "";
         legendHtml += `<div class="legend-item ${dim}" data-pcat="${c.id}"><span class="legend-dot" style="background:${c.color}"></span>${c.num}. ${esc(L(c, "title").split("：")[0])} (${cnt})</div>`;
       });
+    } else if (state.plateColorBy === "appCategory") {
+      legendHtml = `<div class="legend-item ${state.plateCatFilter === "all" ? "" : "dimmed"}" data-pcat="all"><span class="legend-dot" style="background:#334155"></span>${ui.allYears} (${filledCount})</div>`;
+      APP_CATS.forEach((ac) => {
+        const cnt = Object.values(wells).filter((w) => w.appCategory === ac.id).length;
+        if (!cnt) return;
+        const dim = state.plateCatFilter !== "all" && state.plateCatFilter !== ac.id ? "dimmed" : "";
+        legendHtml += `<div class="legend-item ${dim}" data-pcat="${ac.id}"><span class="legend-dot" style="background:${ac.color}"></span>${ac.icon} ${ac.num}. ${esc(L(ac, "title"))} (${cnt})</div>`;
+      });
     } else if (state.plateColorBy === "resistance") {
       Object.entries(RESISTANCE_COLORS).forEach(([k, col]) => {
         legendHtml += `<div class="legend-item"><span class="legend-dot" style="background:${col}"></span>${k.charAt(0).toUpperCase() + k.slice(1)}</div>`;
@@ -959,9 +1412,12 @@
           gridHtml += `<div class="well-cell" title="${wid}"></div>`;
         } else {
           let bg = CAT_BY_ID[w.category]?.color || "#64748b";
-          if (state.plateColorBy === "resistance") bg = getResColor(w.resistance);
+          if (state.plateColorBy === "appCategory") bg = APP_CAT_BY_ID[w.appCategory]?.color || "#64748b";
+          else if (state.plateColorBy === "resistance") bg = getResColor(w.resistance);
           else if (state.plateColorBy === "swatch") bg = w.swatch || "#cbd5e1";
-          const dimmed = state.plateColorBy === "category" && state.plateCatFilter !== "all" && w.category !== state.plateCatFilter ? "dimmed" : "";
+          const dimmed = (state.plateColorBy === "category" && state.plateCatFilter !== "all" && w.category !== state.plateCatFilter)
+            || (state.plateColorBy === "appCategory" && state.plateCatFilter !== "all" && w.appCategory !== state.plateCatFilter)
+            ? "dimmed" : "";
           const hi = state.highlightWell === wid ? "highlighted" : "";
           gridHtml += `<div class="well-cell filled ${dimmed} ${hi}" style="background:${bg}" data-well="${wid}" data-part="${esc(w.id)}"></div>`;
         }
@@ -979,6 +1435,7 @@
         <div><label for="selPlateName">${esc(ui.lblPlateName)}</label><select id="selPlateName">${plateNames.map((n) => `<option value="${esc(n)}" ${n === state.plateName ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>
         <div><label for="selColorBy">${esc(ui.lblColorBy)}</label><select id="selColorBy">
           <option value="category" ${state.plateColorBy === "category" ? "selected" : ""}>${esc(ui.colorCat)}</option>
+          <option value="appCategory" ${state.plateColorBy === "appCategory" ? "selected" : ""}>${esc(ui.colorApp)}</option>
           <option value="resistance" ${state.plateColorBy === "resistance" ? "selected" : ""}>${esc(ui.colorRes)}</option>
           <option value="swatch" ${state.plateColorBy === "swatch" ? "selected" : ""}>${esc(ui.colorSwatch)}</option>
         </select></div>
@@ -1025,6 +1482,8 @@
     const zh = state.lang === "zh";
     const cat = CAT_BY_ID[p.category];
     const sub = SUB_BY_ID[p.subcategory];
+    const appCat = APP_CAT_BY_ID[p.appCategory];
+    const appSub = APP_SUB_BY_ID[p.appSubcategory];
 
     const sw = document.getElementById("modalSwatch");
     if (p.swatch) { sw.style.background = p.swatch; sw.classList.remove("hidden"); } else { sw.classList.add("hidden"); }
@@ -1033,6 +1492,7 @@
       <span class="part-id-badge">${esc(p.id)}</span>
       <span class="cat-pill-num" style="background:${cat?.color || "#475569"}">${cat?.num}. ${esc(cat ? L(cat, "title") : "")}</span>
       ${sub ? `<span class="meta-chip">${esc(L(sub, "title").split("(")[0].trim())}</span>` : ""}
+      ${appCat ? `<button class="cat-pill-num app-badge-link" style="background:${appCat.color}" data-jump-app="${esc(appCat.id)}" data-jump-appsub="${esc(p.appSubcategory || "all")}" title="${zh ? "切換至該應用分類" : "View in Application Domain"}">${appCat.icon} ${esc(L(appCat, "title"))}${appSub ? " · " + esc(L(appSub, "title").split("(")[0].trim()) : ""}</button>` : ""}
     `;
     document.getElementById("modalTitle").textContent = p.name;
 
@@ -1050,7 +1510,14 @@
     if (p.resistance) allSpecs[zh ? "抗藥性標記" : "Resistance"] = p.resistance;
     if (p.origin) allSpecs[zh ? "複製起點" : "Origin"] = p.origin;
     if (p.copyNumber) allSpecs[zh ? "拷貝數" : "Copy Number"] = p.copyNumber;
-    if (p.seqLen) allSpecs[zh ? "質體長度" : "Length"] = `${p.seqLen} bp`;
+    if (!p.isVector && p.partLen) {
+      allSpecs[zh ? "元件本身長度 (Insert)" : "Part Length (Insert)"] = `${p.partLenEst ? "~" : ""}${p.partLen} bp`;
+    }
+    if (p.seqLen && (p.isVector || String(p.seqLen) !== String(p.partLen))) {
+      allSpecs[p.isVector ? (zh ? "質體全長" : "Plasmid Length") : (zh ? "承載質體全長 (含骨架)" : "Full Plasmid Length")] = `${p.seqLen} bp`;
+    } else if (p.seqLen && !p.partLen) {
+      allSpecs[zh ? "序列長度" : "Sequence Length"] = `${p.seqLen} bp`;
+    }
 
     const specHtml = Object.entries(allSpecs).filter(([, v]) => v && v !== "-")
       .map(([k, v]) => `<div class="spec-item"><div class="spec-key">${esc(k)}</div><div class="spec-val">${esc(v)}</div></div>`).join("");
@@ -1077,8 +1544,12 @@
       ? `<ul class="ref-list">${p.refs.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`
       : `<p class="detail-text" style="color:var(--text-subtle)">iGEM Distribution Kit / Registry</p>`;
 
-    const plasmidMapHtml = p.isVector && window.RENDER_PLASMID_MAP
-      ? `<div class="detail-block"><h4>⭕ ${zh ? "質體圖譜 (Plasmid Map)" : "Circular Plasmid Map"}</h4>${window.RENDER_PLASMID_MAP(p, state.lang)}</div>`
+    const hasPlasmidMap = Boolean(p.isVector || p.backbone);
+    const plasmidMapTitle = p.isVector
+      ? (zh ? "質體圖譜 (Plasmid Map)" : "Circular Plasmid Map")
+      : (zh ? "承載質體圖譜 (Part-in-Backbone Map)" : "Part-in-Backbone Plasmid Map");
+    const plasmidMapHtml = hasPlasmidMap && window.RENDER_PLASMID_MAP
+      ? `<div class="detail-block"><h4>⭕ ${plasmidMapTitle}</h4>${window.RENDER_PLASMID_MAP(p, state.lang)}</div>`
       : "";
 
     const ohBannerHtml = `
@@ -1094,8 +1565,24 @@
       ? `<div class="detail-block"><h4>📈 ${zh ? "Hill Equation 濃度—表現量推算與劑量曲線" : "Hill Equation Dose-Response Simulator"}</h4><div id="modalHillSim"></div></div>`
       : "";
 
+    const compModalHtml = p.composition
+      ? `<div class="detail-block"><h4>🧬 ${zh ? "複合元件組成架構與互動檢視" : "Composite Part Architecture & Inspector"}</h4><div id="modalCompositeInspector"></div></div>`
+      : "";
+
+    const caveatText = zh ? p.caveatZh : p.caveatEn;
+    const caveatHtml = caveatText
+      ? `<div class="caveat-banner">${esc(caveatText)}</div>`
+      : "";
+
+    const tbdHtml = p.needsDetail
+      ? `<div class="tbd-banner"><strong>📝 ${zh ? "待補充資訊：" : "Pending Details:"}</strong> ${esc(zh ? p.needsDetailZh : p.needsDetailEn)}</div>`
+      : "";
+
     document.getElementById("modalBody").innerHTML = `
       ${ohBannerHtml}
+      ${tbdHtml}
+      ${caveatHtml}
+      ${compModalHtml}
       ${plasmidMapHtml}
       ${hillModalHtml}
       <div class="detail-block">
@@ -1115,6 +1602,12 @@
     `;
 
     modalEl.querySelectorAll("[data-jump-part]").forEach((btn) => (btn.onclick = () => openPartModal(btn.dataset.jumpPart)));
+    modalEl.querySelectorAll("[data-jump-app]").forEach((btn) => {
+      btn.onclick = () => {
+        closeModal();
+        switchNavMode("app", btn.dataset.jumpApp, btn.dataset.jumpAppsub);
+      };
+    });
     modalEl.querySelectorAll("[data-jump-plate]").forEach((btn) => {
       btn.onclick = () => {
         state.plateYear = btn.dataset.jumpPlate;
@@ -1131,11 +1624,24 @@
     if (p.hill && window.MOUNT_HILL_SIMULATOR) {
       window.MOUNT_HILL_SIMULATOR(document.getElementById("modalHillSim"), p.hill, state.lang);
     }
+    if (p.composition && window.MOUNT_COMPOSITE_INSPECTOR) {
+      window.MOUNT_COMPOSITE_INSPECTOR(
+        document.getElementById("modalCompositeInspector"),
+        p,
+        state.lang,
+        (targetId) => { if (PARTS_BY_ID[targetId]) openPartModal(targetId); }
+      );
+    }
+    italicizeTaxaInDOM(document.getElementById("modalTitle"));
+    italicizeTaxaInDOM(document.getElementById("modalBody"));
     modalEl.classList.remove("hidden");
   }
 
   function closeModal() { modalEl.classList.add("hidden"); }
-  function bindPartOpeners(c) { c.querySelectorAll("[data-open-part]").forEach((el) => (el.onclick = () => openPartModal(el.dataset.openPart))); }
+  function bindPartOpeners(c) {
+    c.querySelectorAll("[data-open-part]").forEach((el) => (el.onclick = () => openPartModal(el.dataset.openPart)));
+    italicizeTaxaInDOM(c);
+  }
 
   function render() {
     applyThemeAndLangStatic();
@@ -1143,11 +1649,24 @@
     renderSidebar();
     if (state.search.trim()) renderSearchView();
     else if (state.view === "overview") renderOverview();
+    else if (state.view === "app_overview") renderAppOverview();
     else if (state.view === "platemap") renderPlateMap();
+    else if (APP_CAT_BY_ID[state.view]) renderAppCategoryView(state.view);
     else renderCategoryView(state.view);
+    italicizeTaxaInDOM(mainEl);
   }
 
   // Events
+  const navModeSwitcher = document.getElementById("navModeSwitcher");
+  if (navModeSwitcher) {
+    navModeSwitcher.querySelectorAll("[data-navmode]").forEach((btn) => {
+      btn.onclick = () => {
+        const mode = btn.dataset.navmode;
+        if (mode === state.navMode && (state.view === "overview" || state.view === "app_overview")) return;
+        switchNavMode(mode);
+      };
+    });
+  }
   document.getElementById("sourceSwitcher").querySelectorAll(".year-btn").forEach((btn) => {
     btn.onclick = () => {
       document.querySelectorAll("#sourceSwitcher .year-btn").forEach((b) => b.classList.remove("active"));
@@ -1165,7 +1684,13 @@
     render();
   });
   clearSearchBtn.onclick = () => { searchInput.value = ""; state.search = ""; clearSearchBtn.classList.add("hidden"); render(); };
-  document.getElementById("brandHome").onclick = () => { state.view = "overview"; state.search = ""; searchInput.value = ""; clearSearchBtn.classList.add("hidden"); render(); };
+  document.getElementById("brandHome").onclick = () => {
+    state.view = state.navMode === "app" ? "app_overview" : "overview";
+    state.search = "";
+    searchInput.value = "";
+    clearSearchBtn.classList.add("hidden");
+    render();
+  };
   document.getElementById("closeModal").onclick = closeModal;
   modalEl.addEventListener("click", (e) => { if (e.target === modalEl) closeModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });

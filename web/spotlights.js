@@ -1,7 +1,16 @@
 // Interactive Mechanism Spotlight & SVG Diagram Engine (Bilingual ZH / EN)
 (function () {
+  const TAXA_SVG_RE = /\b(Escherichia coli|Bacillus subtilis|Bacillus halodurans|Bacillus thuringiensis|Saccharomyces cerevisiae|Pichia pastoris|Komagataella phaffii|Pseudomonas aeruginosa|Pseudomonas putida|Ideonella sakaiensis|Thermobifida fusca|Streptococcus pyogenes|Leptotrichia wadei|Agrobacterium tumefaciens|Vibrio fischeri|Photinus pyralis|Photorhabdus luminescens|Renilla reniformis|Gaussia princeps|Aequorea victoria|Acropora fragilis|Acropora millepora|Anemonia sulcata|Anemonia majano|Stylophora pistillata|Arabidopsis thaliana|Nicotiana benthamiana|Aspergillus niger|Bradyrhizobium japonicum|Cellulomonas fimi|Clostridium thermocellum|Drosophila melanogaster|Echinophyllia echinata|Entacmaea quadricolor|Geobacillus stearothermophilus|Montipora efflorescens|Montipora millepora|Pyrococcus furiosus|Pyrococcus woesei|Rhizobium leguminosarum|Thermococcus kodakarensis|Thermococcus litoralis|Thermus aquaticus|Thermus thermophilus|[EBSKPACLNTVWIGMRH]\.\s+(?:coli|subtilis|amyloliquefaciens|cereus|japonicum|megaterium|cerevisiae|aureus|coelicolor|pyogenes|pastoris|aeruginosa|fluorescens|putida|phaffii|naganishii|tumefaciens|glutamicum|cruciata|fermentati|lactis|wadei|benthamiana|fusca|kodakarensis|litoralis|thermophilus|cholerae|fischeri|vulnificus|ciferrii|sakaiensis|thaliana|victoria|reniformis|princeps|pyralis|furiosus|aquaticus|sapiens|stearothermophilus)|Agrobacterium|Arabidopsis|Pichia|Pseudomonas|Bacillus|Escherichia|Drosophila|Aspergillus|Kluyveromyces|Lactococcus|Pyrococcus|Staphylococcus|Sulfolobus|Thermococcus|Cupriavidus|Renilla|Gaussia)\b/g;
+
+  function italicizeTaxaSvg(svgInner) {
+    return String(svgInner || "").replace(/(<text\b[^>]*>)([\s\S]*?)(<\/text>)/g, (_, open, body, close) => {
+      if (body.includes("<tspan")) return open + body + close;
+      return open + body.replace(TAXA_SVG_RE, '<tspan font-style="italic">$1</tspan>') + close;
+    });
+  }
+
   function svgWrap(inner, viewBox = "0 0 640 165") {
-    return `<svg class="mech-svg" viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+    return `<svg class="mech-svg" viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg">${italicizeTaxaSvg(inner)}</svg>`;
   }
 
   function compSeq(seq) {
@@ -266,6 +275,28 @@
         { zh: "步驟 2：單管熱循環 (37°C ↔ 16°C)", en: "Step 2: One-Pot Cycling" },
         { zh: "步驟 3：正確組裝 (辨識位消失・不可逆)", en: "Step 3: Site-Free Product" },
       ],
+      stepNotes: [
+        {
+          title_zh: "Type IIS 非對稱外部切割（BsaI / BsmBI / SapI）",
+          title_en: "Type IIS Asymmetric Offset Cleavage (BsaI / BsmBI / SapI)",
+          desc_zh: "與傳統 EcoRI 在辨識序列內部切割不同，BsaI 辨識 5'-GGTCTC(N)₁↓ 並於外側錯位切出可自訂的 4-bp 黏性末端（SapI 為 3-bp），辨識位本身隨質體骨架被切棄。",
+          desc_en: "Unlike classic EcoRI which cuts inside its palindrome, BsaI binds 5'-GGTCTC(N)₁↓ and cuts outside to expose programmable 4-bp sticky ends (3-bp for SapI) while discarding the recognition site.",
+        },
+        {
+          title_zh: "37°C 切割 ↔ 16°C 連接單管熱循環（熱力學棘輪）",
+          title_en: "37°C Digest ↔ 16°C Ligation One-Pot Ratchet",
+          desc_zh: "空載體或原始元件若自連，會重新形成完整 BsaI 辨識位而在下一個 37°C 循環立即被切開；唯有依 4-bp 語法精準配對的正確產物不再含辨識位，隨循環數不可逆累積。",
+          desc_en: "Self-ligated empty backbones recreate intact BsaI sites and get re-cut at 37°C; only correctly ordered assemblies eliminate the sites and accumulate irreversibly across 30 cycles.",
+        },
+        {
+          title_zh: "L0 → L1 → L2 三重篩選階層（免跑膠純化・正確率 >95%）",
+          title_en: "L0 → L1 → L2 Triple Selection (Gel-Free, >95% Accuracy)",
+          desc_zh: "每往上一層同步切換「限制酶 (BsaI ↔ BsmBI) + 抗生素抗性 (Cam/Amp → Kan → Spec) + 視覺負篩選 Dropout (sfGFP/RFP/LacZα 消失)」，不需膠體電泳回收即可一步組裝多基因迴路。",
+          desc_en: "Each tier swaps enzyme (BsaI ↔ BsmBI), antibiotic (Cam/Amp → Kan → Spec), and visual dropout (loss of sfGFP/RFP/LacZα), achieving >95% accuracy without gel extraction.",
+        },
+      ],
+      tip_zh: "組裝前務必確認插入片段內部無相同 Type IIS 切位（需先 Domestication 靜默突變移除），且不同 MoClo 系統的 4-bp Overhang 語法切勿直接混拼（詳見下方比較表與警示卡）。",
+      tip_en: "Ensure internal Type IIS sites are domesticated (removed by silent mutation) before assembly, and never mix incompatible MoClo 4-bp overhang grammars directly (see warning cards below).",
       renderSvg: (s, lang) => {
         const zh = lang === "zh";
         if (s === 0) {
@@ -353,12 +384,91 @@
       renderSvg: (s, lang) => buildCloningSVG("oyc", s === 0 ? 1 : 0, lang),
     },
     ecoli_toolkit: {
-      title_zh: "E. coli 蛋白表現工具組細分融合標籤語法",
-      title_en: "E. coli Protein Expression Sub-Part Tagging Syntax",
-      text_zh: "為解決重組蛋白不溶或難純化問題，本系統將表現卡匣細分為 A–B–N1–N2–N3–C–D–E–F 多段 4-bp 末端，可自由拼接 RiboJ 核酶絕緣子、BCD、pelB 分泌訊號、His/CBD/SUMO/fuGFP 助溶標籤與 TEV/SUMO 蛋白酶切位。",
-      text_en: "To optimize recombinant protein solubility and purification, this toolkit subdivides overhangs (A–B–N1–N2–N3–C–D–E–F) to mix-and-match RiboJ insulators, pelB signals, His/CBD/SUMO/fuGFP tags, and TEV/SUMO cleavage sites.",
-      toggles: [{ zh: "步驟 1：多段標籤元件", en: "Step 1: Modular Tag Parts" }, { zh: "步驟 2：組裝至 pDest", en: "Step 2: Assemble in pDest" }],
-      renderSvg: (s, lang) => buildCloningSVG("ecoli_toolkit", s === 0 ? 1 : 0, lang),
+      title_zh: "E. coli 蛋白表現工具組：Intein 自切割純化與無層析標籤原理",
+      title_en: "E. coli Protein Expression: Intein Self-Cleavage & Non-Chromatographic Tags",
+      text_zh: "本工具組將表現卡匣細分為 A–B–N1–N2–N3–C–D–E–F 語法，不僅可自由拼接 RiboJ、pelB、SUMO/His 與 TEV 切位，更收錄 SaltS / ThiolS 自切割內含肽 (Intein) 與低成本非層析標籤 (CBD / CipA / R5)，實現免昂貴蛋白酶與免 Ni-NTA 管柱的高純度蛋白純化！",
+      text_en: "Subdividing overhangs (A–B–N1–N2–N3–C–D–E–F) enables mixing RiboJ, pelB, SUMO/His, TEV sites, SaltS/ThiolS self-cleaving inteins, and low-cost non-chromatographic tags (CBD/CipA/R5) for protease-free, resin-free purification.",
+      toggles: [
+        { zh: "步驟 1：Intein 親和結合與洗滌", en: "Step 1: Intein Resin Binding" },
+        { zh: "步驟 2：DTT/鹽度觸發自切割釋放", en: "Step 2: Triggered Self-Cleavage" },
+        { zh: "步驟 3：非層析標籤 & 原核/酵母分泌對比", en: "Step 3: Low-Cost Tags & Secretion" },
+      ],
+      stepNotes: [
+        {
+          title_zh: "Intein 純化 Step 1：融合蛋白專一結合於親和基質並洗去雜蛋白",
+          title_en: "Intein Purification Step 1: Affinity Capture & Host Protein Wash",
+          desc_zh: "將「親和標籤（如 CBD 纖維素結合域或 His6）— Intein（SaltS / ThiolS）— 目標蛋白」融合表現。細胞裂解液流經管柱或纖維素微粒時，融合蛋白專一結合，宿主雜蛋白直接被緩衝液洗除。",
+          desc_en: "Fuse [Affinity Tag (CBD/His6) — Intein (SaltS/ThiolS) — Target]. Upon loading lysate onto resin or cellulose, the fusion captures selectively while E. coli host proteins wash away.",
+        },
+        {
+          title_zh: "Intein 純化 Step 2：加入 DTT 或改變鹽度/pH 觸發自切割，流洗無標籤天然蛋白",
+          title_en: "Intein Purification Step 2: DTT / Salt Shift Triggers Self-Cleavage",
+          desc_zh: "加入 40 mM DTT（ThiolS）或調整鹽度/pH（SaltS），Intein 發生 N→S 醯基轉移自我切斷胜肽鍵：目標蛋白以「零外加蛋白酶、零殘留標籤」的天然形式直接流出，親和標籤與 Intein 留在基質上！",
+          desc_en: "Adding 40 mM DTT (ThiolS) or shifting salt/pH (SaltS) triggers intein self-cleavage: pure, tag-free native target elutes directly while the tag + intein remain bound—zero protease cost!",
+        },
+        {
+          title_zh: "低成本非層析標籤（CBD/CipA/R5）與跨物種雙硫鍵分泌環境",
+          title_en: "Low-Cost Non-Chromatographic Tags & Periplasmic vs. ER Secretion",
+          desc_zh: "CBD 僅需廉價微晶纖維素即可純化；CipA 形成自組裝蛋白包涵體離心即可回收；R5 矽化胜肽可將酵素原位固定於二氧化矽奈米粒。若目標蛋白含雙硫鍵，原核需以 pelB/DsbA 導向氧化型周質空間（或去 OmpT 蛋白酶菌株），真核酵母則以 preOst1-proMFα 搭配 PDI1/ERO1/KAR2/HAC1 伴侶共表現。",
+          desc_en: "CBD purifies on cheap cellulose; CipA forms centrifugable self-assembling particles; R5 immobilizes enzymes on silica. For disulfide-rich proteins, route to E. coli oxidizing periplasm (pelB/DsbA) or yeast ER (preOst1-proMFα + PDI1/ERO1/KAR2).",
+        },
+      ],
+      tip_zh: "設計要訣：若需進行多段標籤拼接，請使用 E. coli Expression Toolkit 專屬細分末端（CCAT / GTCA / TCCA / AGGT / CGGC），切勿與標準 JUMP 4-bp 末端混用。",
+      tip_en: "Design Tip: Multi-tag fusions rely on extended overhangs (CCAT/GTCA/TCCA/AGGT/CGGC) specific to the E. coli Expression Toolkit—do not mix directly with standard JUMP overhangs.",
+      renderSvg: (s, lang) => {
+        const zh = lang === "zh";
+        if (s === 0) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#0ea5e9" font-size="12.5" font-weight="700">${zh ? "Intein 自切割純化 Step 1：融合蛋白結合親和基質，宿主雜蛋白流出" : "Intein Purification Step 1: Fusion Binds Affinity Matrix, Host Proteins Wash Out"}</text>
+            <rect x="34" y="54" width="110" height="66" rx="12" fill="#334155" stroke="#64748b" stroke-width="2" />
+            <text x="89" y="84" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">${zh ? "親和基質" : "Affinity Resin"}</text>
+            <text x="89" y="101" fill="#94a3b8" font-size="9.5" text-anchor="middle">Cellulose / Ni-NTA</text>
+            <rect x="148" y="68" width="90" height="38" rx="7" fill="#6366f1" />
+            <text x="193" y="91" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">CBD / His6</text>
+            <rect x="242" y="68" width="110" height="38" rx="7" fill="#f59e0b" />
+            <text x="297" y="91" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">SaltS / ThiolS</text>
+            <rect x="356" y="68" width="136" height="38" rx="7" fill="#10b981" />
+            <text x="424" y="91" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">${zh ? "目標蛋白 (POI)" : "Target POI"}</text>
+            <circle cx="545" cy="70" r="10" fill="#94a3b8" opacity="0.6" />
+            <circle cx="572" cy="92" r="12" fill="#94a3b8" opacity="0.5" />
+            <text x="558" y="122" fill="var(--text-subtle)" font-size="10" text-anchor="middle">${zh ? "雜蛋白洗除 →" : "Wash away →"}</text>
+            <text x="24" y="143" fill="var(--text-subtle)" font-size="11">${zh ? "融合蛋白透過 N 端親和標籤穩固固定於管柱，無需額外添加昂貴蛋白酶。" : "Fusion protein anchors cleanly to resin via N-terminal affinity tag before cleavage."}</text>
+          `);
+        }
+        if (s === 1) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#10b981" font-size="12.5" font-weight="700">${zh ? "Intein 自切割純化 Step 2：加入 DTT / 鹽度變化 → 自我切斷釋放無標籤天然蛋白" : "Intein Purification Step 2: DTT / Salt Shift → Self-Cleavage Elutes Tag-Free Native POI"}</text>
+            <rect x="34" y="54" width="110" height="66" rx="12" fill="#334155" stroke="#64748b" stroke-width="2" />
+            <text x="89" y="88" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">${zh ? "留於基質上" : "Stays on Resin"}</text>
+            <rect x="148" y="68" width="84" height="38" rx="7" fill="#6366f1" opacity="0.7" />
+            <text x="190" y="91" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">CBD/His6</text>
+            <rect x="236" y="68" width="96" height="38" rx="7" fill="#f59e0b" opacity="0.75" />
+            <text x="284" y="91" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">Intein</text>
+            <text x="366" y="74" fill="#ef4444" font-size="11" font-weight="700" text-anchor="middle">+DTT / Salt</text>
+            <text x="366" y="96" fill="#ef4444" font-size="22" font-weight="700" text-anchor="middle">✂</text>
+            <rect x="408" y="64" width="186" height="46" rx="10" fill="#10b981" stroke="#34d399" stroke-width="2" />
+            <text x="501" y="86" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">${zh ? "高純度天然目標蛋白" : "Pure Tag-Free POI"}</text>
+            <text x="501" y="102" fill="#d1fae5" font-size="9.5" text-anchor="middle">${zh ? "免 TEV 蛋白酶・零疤痕流洗" : "Zero Protease · Scarless Elution"}</text>
+            <text x="24" y="143" fill="var(--text-subtle)" font-size="11">${zh ? "一步管柱上自切割即獲得無標籤蛋白，大幅降低放大生產純化成本。" : "On-column self-cleavage yields tag-free protein in one step, slashing purification cost."}</text>
+          `);
+        }
+        return svgWrap(`
+          <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+          <text x="24" y="29" fill="#8b5cf6" font-size="12.5" font-weight="700">${zh ? "低成本非層析純化標籤（左）與雙硫鍵蛋白分泌路徑選擇（右）" : "Low-Cost Non-Chromatographic Tags (Left) & Disulfide Secretion Routes (Right)"}</text>
+          <rect x="24" y="46" width="286" height="84" rx="10" fill="var(--surface-2)" stroke="var(--border)" />
+          <text x="36" y="66" fill="#6366f1" font-size="11.5" font-weight="700">${zh ? "🏷 三大免管柱低成本標籤" : "🏷 3 Resin-Free Low-Cost Tags"}</text>
+          <text x="36" y="85" fill="var(--text)" font-size="10.5">• CBD: ${zh ? "結合廉價微晶纖維素（免 Ni-NTA）" : "Binds cheap cellulose (no Ni-NTA)"}</text>
+          <text x="36" y="102" fill="var(--text)" font-size="10.5">• CipA: ${zh ? "自組裝顆粒，低速離心直接沉澱純化" : "Self-assembling particles, spin-down"}</text>
+          <text x="36" y="119" fill="var(--text)" font-size="10.5">• R5: ${zh ? "誘導二氧化矽沉澱，一步原位固定化" : "Silica biomineralization immobilization"}</text>
+          <rect x="326" y="46" width="290" height="84" rx="10" fill="var(--surface-2)" stroke="var(--border)" />
+          <text x="338" y="66" fill="#0ea5e9" font-size="11.5" font-weight="700">${zh ? "📤 含雙硫鍵蛋白分泌環境對比" : "📤 Oxidizing Secretion Pathways"}</text>
+          <text x="338" y="85" fill="var(--text)" font-size="10.5">• E. coli: ${zh ? "pelB / DsbA → 氧化型周質空間 (S-S)" : "pelB/DsbA → Oxidizing periplasm"}</text>
+          <text x="338" y="102" fill="var(--text)" font-size="10.5">• Yeast: ${zh ? "preOst1-proMFα → 內質網分泌" : "preOst1-proMFα → ER secretion"}</text>
+          <text x="338" y="119" fill="#059669" font-size="10.5" font-weight="700">+ ${zh ? "共表現 PDI1 / ERO1 / KAR2 顯著提昇產率" : "Co-express PDI1/ERO1/KAR2 to boost yield"}</text>
+        `);
+      },
     },
     loop_plant: {
       title_zh: "Loop Assembly (uLoop) 遞迴無限層級與植物轉殖原理",
@@ -369,12 +479,77 @@
       renderSvg: (s, lang) => buildCloningSVG("loop_plant", s === 0 ? 1 : 0, lang),
     },
     mammalian_asimov: {
-      title_zh: "Asimov 哺乳類模組化選殖架構",
-      title_en: "Asimov Mammalian Modular Cloning Architecture",
-      text_zh: "專為哺乳動物細胞設計，將轉錄單元切分為 Promoter、5' UTR、Kozak-CDS、3' UTR 與 polyA 尾端，再依位置組裝入 L1 TU1–TU4 載體以建構多基因調控迴路。",
-      text_en: "Designed for mammalian cells, separating Promoter, 5' UTR, Kozak-CDS, 3' UTR, and polyA modules into L1 TU1–TU4 destination vectors.",
-      toggles: [{ zh: "步驟 1：L0 模組切出", en: "Step 1: L0 Modules" }, { zh: "步驟 2：組裝至 L1 TU", en: "Step 2: L1 TU Assembly" }],
-      renderSvg: (s, lang) => buildCloningSVG("mammalian_asimov", s === 0 ? 1 : 0, lang),
+      title_zh: "Asimov 哺乳類模組化選殖：uORF 轉譯衰減與 IRES vs. 2A 共表現原理",
+      title_en: "Asimov Mammalian MoClo: uORF Attenuation & IRES vs. 2A Co-Expression",
+      text_zh: "哺乳動物細胞不具備原核 RBS，而是依靠 5'-cap 掃描至 Kozak 起始序列轉譯。Asimov 系統除了以獨立語法（GCTT–CAAC–GCAA–CCCA–GAGT–TACA）組裝 Promoter、5'UTR、Kozak-CDS、3'UTR 與 polyA 外，更提供 uORF 精準調降轉譯倍率，以及 IRES / 2A 胜肽實現單一 mRNA 多蛋白共表現。",
+      text_en: "Mammalian cells scan from the 5'-cap to Kozak sequences instead of using RBSs. Asimov MoClo uses a dedicated grammar (GCTT–CAAC–GCAA–CCCA–GAGT–TACA) plus uORFs for graded translation attenuation and IRES/2A elements for polycistronic co-expression.",
+      toggles: [
+        { zh: "機制 1：uORF 轉譯衰減 (100% vs ~10%)", en: "1: uORF Translation Attenuation" },
+        { zh: "機制 2：IRES vs. 2A 核糖體跳躍共表現", en: "2: IRES vs. 2A Ribosome Skipping" },
+      ],
+      stepNotes: [
+        {
+          title_zh: "上游開放閱讀框 (uORF)：在不改啟動子下精準調降蛋白質表現量",
+          title_en: "Upstream ORFs (uORFs): Precision Translation Attenuation",
+          desc_zh: "核糖體自 5'-cap 向 3' 掃描時，若在 5' UTR 插入 1–4 個短 uORF，多數核糖體會在 uORF 提前起始並解離，僅少數能「漏讀 (Leaky Scanning)」或重新起始到達主基因 Kozak-ATG，藉此將表現量由 100% 精準壓低至 ~10%，有效避免毒性蛋白過表現！",
+          desc_en: "Scanning 40S ribosomes intercept short uORFs placed in the 5' UTR and dissociate before reaching the main Kozak-ATG. Stacking 4× uORFs reproducibly attenuates protein output from 100% down to ~10% without altering transcription.",
+        },
+        {
+          title_zh: "單一啟動子共表現雙蛋白：IRES（不對稱）vs. P2A/T2A（等莫耳 1:1）",
+          title_en: "Polycistronic Co-Expression: IRES vs. P2A/T2A Ribosome Skipping",
+          desc_zh: "IRES（內部核糖體進入位點，~500 bp）可獨立招募核糖體，但下游蛋白表現量通常僅上游的 20–50%；2A 自切割胜肽（P2A / T2A，僅 ~60 bp）則在 Gly–Pro 處引發「核糖體跳躍 (Ribosome Skipping)」，不需蛋白酶即可產生近 1:1 等莫耳的兩個獨立蛋白（上游 C 端會保留短 2A 尾）。",
+          desc_en: "IRES (~500 bp) recruits ribosomes independently but typically yields 20–50% lower downstream expression; 2A peptides (P2A/T2A, ~60 bp) trigger co-translational ribosome skipping at Gly–Pro for near 1:1 stoichiometric co-expression.",
+        },
+      ],
+      tip_zh: "語法警告：Asimov 哺乳類系統使用專屬 4-bp Overhang（GCTT–CAAC–GCAA–CCCA–GAGT–TACA），與原核/酵母標準 GGAG–CGCT 完全不相容，請勿跨系統混拼！",
+      tip_en: "Grammar Warning: Asimov uses mammalian-specific overhangs (GCTT–CAAC–GCAA–CCCA–GAGT–TACA) incompatible with prokaryotic/yeast GGAG–CGCT standards.",
+      renderSvg: (s, lang) => {
+        const zh = lang === "zh";
+        if (s === 0) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="28" fill="#6366f1" font-size="12" font-weight="700">${zh ? "真核 5'-cap 掃描轉譯：無 uORF（100% 全速）vs. 4× uORF 攔截（~10% 精準衰減）" : "Eukaryotic 5'-Cap Scanning: No uORF (100%) vs. 4× uORF Interception (~10%)"}</text>
+            <!-- Top: No uORF -->
+            <text x="24" y="58" fill="#10b981" font-size="10.5" font-weight="700">No uORF</text>
+            <circle cx="96" cy="54" r="9" fill="#0ea5e9" /><text x="96" y="58" fill="#fff" font-size="7.5" font-weight="700" text-anchor="middle">cap</text>
+            <line x1="106" y1="54" x2="290" y2="54" stroke="#64748b" stroke-width="3" />
+            <text x="195" y="47" fill="#10b981" font-size="9.5" font-weight="700" text-anchor="middle">40S Ribosome ─────→</text>
+            <rect x="290" y="42" width="190" height="24" rx="6" fill="#10b981" />
+            <text x="385" y="58" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">Kozak — Main CDS</text>
+            <text x="500" y="58" fill="#10b981" font-size="11.5" font-weight="700">100% Output</text>
+            <!-- Bottom: 4x uORF -->
+            <text x="24" y="106" fill="#f59e0b" font-size="10.5" font-weight="700">4× uORF</text>
+            <circle cx="96" cy="102" r="9" fill="#0ea5e9" /><text x="96" y="106" fill="#fff" font-size="7.5" font-weight="700" text-anchor="middle">cap</text>
+            <line x1="106" y1="102" x2="290" y2="102" stroke="#64748b" stroke-width="3" />
+            <rect x="116" y="93" width="34" height="18" rx="4" fill="#f59e0b" /><text x="133" y="105" fill="#fff" font-size="8" font-weight="700" text-anchor="middle">u1</text>
+            <rect x="156" y="93" width="34" height="18" rx="4" fill="#f59e0b" /><text x="173" y="105" fill="#fff" font-size="8" font-weight="700" text-anchor="middle">u2</text>
+            <rect x="196" y="93" width="34" height="18" rx="4" fill="#f59e0b" /><text x="213" y="105" fill="#fff" font-size="8" font-weight="700" text-anchor="middle">u3</text>
+            <rect x="236" y="93" width="34" height="18" rx="4" fill="#f59e0b" /><text x="253" y="105" fill="#fff" font-size="8" font-weight="700" text-anchor="middle">u4</text>
+            <text x="195" y="86" fill="#ef4444" font-size="9" font-weight="700" text-anchor="middle">${zh ? "多數核糖體提前終止脫落 ↗" : "Most ribosomes drop off ↗"}</text>
+            <rect x="290" y="90" width="190" height="24" rx="6" fill="#10b981" opacity="0.45" />
+            <text x="385" y="106" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">Kozak — Main CDS</text>
+            <text x="500" y="106" fill="#d97706" font-size="11.5" font-weight="700">~10% Output</text>
+            <text x="24" y="143" fill="var(--text-subtle)" font-size="10.5">${zh ? "適用：微調轉錄因子/毒性蛋白劑量，避免哺乳類強啟動子 (EF1α/CMV) 過度表現造成細胞負擔。" : "Ideal for tuning transcription factor levels under strong mammalian promoters (EF1α/CMV)."}</text>
+          `);
+        }
+        return svgWrap(`
+          <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+          <text x="24" y="28" fill="#8b5cf6" font-size="12" font-weight="700">${zh ? "單一真核 mRNA 共表現雙蛋白：IRES 獨立招募 vs. P2A/T2A 核糖體跳躍" : "Bicisronic Mammalian Co-Expression: IRES Re-Initiation vs. P2A/T2A Skipping"}</text>
+          <!-- IRES -->
+          <text x="24" y="58" fill="#0ea5e9" font-size="10.5" font-weight="700">IRES</text>
+          <rect x="82" y="42" width="136" height="24" rx="5" fill="#0ea5e9" /><text x="150" y="58" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">Gene A (100%)</text>
+          <rect x="224" y="42" width="110" height="24" rx="5" fill="#475569" /><text x="279" y="58" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">IRES (~500 bp)</text>
+          <rect x="340" y="42" width="136" height="24" rx="5" fill="#0ea5e9" opacity="0.55" /><text x="408" y="58" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">Gene B (~30%)</text>
+          <text x="490" y="58" fill="var(--text-subtle)" font-size="10">${zh ? "無尾端殘留・但下游較弱" : "No scar · Lower B"}</text>
+          <!-- 2A -->
+          <text x="24" y="106" fill="#ec4899" font-size="10.5" font-weight="700">P2A/T2A</text>
+          <rect x="82" y="90" width="150" height="24" rx="5" fill="#ec4899" /><text x="157" y="106" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">Gene A (100%)</text>
+          <rect x="234" y="90" width="64" height="24" rx="5" fill="#f59e0b" /><text x="266" y="106" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">2A ✂</text>
+          <rect x="300" y="90" width="150" height="24" rx="5" fill="#ec4899" /><text x="375" y="106" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">Gene B (~100%)</text>
+          <text x="464" y="106" fill="#059669" font-size="10" font-weight="700">${zh ? "僅 60 bp・1:1 等莫耳" : "60 bp · ~1:1 Ratio"}</text>
+          <text x="24" y="143" fill="var(--text-subtle)" font-size="10.5">${zh ? "註：2A 跳躍發生在 Gly↓Pro 處，上游蛋白 C 端會多出 ~18 aa 2A 殘留序列（若影響功能改用 IRES）。" : "Note: 2A skips at Gly↓Pro leaving ~18 aa on Gene A's C-terminus (use IRES if C-terminus is sensitive)."}</text>
+        `);
+      },
     },
     stk: {
       title_zh: "SubtiToolKit (STK) 枯草桿菌 EcoFlex Golden Gate 原理",
@@ -385,12 +560,78 @@
       renderSvg: (s, lang) => buildCloningSVG("stk", s === 0 ? 1 : 0, lang),
     },
     integration_biobrick: {
-      title_zh: "pOSIP 一步式染色體整合與 BioBrick RFC 10 原理",
-      title_en: "pOSIP Chromosomal Integration & BioBrick RFC 10",
-      text_zh: "pOSIP 利用噬菌體整合酶將基因迴路以單拷貝方式直接寫入大腸桿菌染色體 attB 位點，免除質體流失與抗生素需求；BioBrick RFC 10 則使用 EcoRI/XbaI/SpeI/PstI 進行經典成對串聯選殖。",
-      text_en: "pOSIP uses phage integrases to stably integrate single-copy circuits into E. coli attB chromosomal loci without antibiotics; BioBrick RFC 10 uses classic EcoRI/XbaI/SpeI/PstI idempotent assembly.",
-      toggles: [{ zh: "整合前 (質體態)", en: "Before Integration" }, { zh: "整合後 (染色體單拷貝)", en: "Integrated Single-Copy" }],
-      renderSvg: (s, lang) => buildCloningSVG("integration_biobrick", s === 0 ? 1 : 0, lang),
+      title_zh: "pOSIP 染色體整合、λ Red 同源重組與 BioBrick RFC 10 原理",
+      title_en: "pOSIP Chromosomal Integration, λ Red Recombineering & BioBrick RFC 10",
+      text_zh: "高拷貝質體常帶來代謝負擔與基因流失；pOSIP 利用噬菌體整合酶將單拷貝迴路一步寫入 E. coli 染色體 attB 位點，再以 pE-FLP 切除抗性骨架。若需精準替換任意染色體位點，則可使用 λ Red (Gam/Exo/Bet) 同源重組或 Cre/FLP 位點特異重組酶。",
+      text_en: "High-copy plasmids impose metabolic burden and loss; pOSIP integrates single-copy circuits into E. coli attB sites via phage integrases and excises the backbone with pE-FLP, while λ Red (Gam/Exo/Bet) edits arbitrary chromosomal loci.",
+      toggles: [
+        { zh: "系統 1：pOSIP-CH (+pE-FLP 切除)", en: "1: pOSIP-CH + pE-FLP" },
+        { zh: "系統 2：λ Red (Gam/Exo/Bet) & Cre/FLP", en: "2: λ Red & Cre/FLP" },
+        { zh: "系統 3：經典 BioBrick RFC 10", en: "3: Classic BioBrick RFC 10" },
+      ],
+      stepNotes: [
+        {
+          title_zh: "pOSIP-CH 一步整合與 pE-FLP 無疤痕切除（⚠️ 含 ccdB 負篩選警示）",
+          title_en: "pOSIP-CH One-Step Integration + pE-FLP Excision (⚠️ ccdB Warning)",
+          desc_zh: "pOSIP-CH 含溫敏整合酶與 FRT 位點，轉形入宿主後自動整合至染色體 attB 位點；隨後轉入 pE-FLP 質體即可切除抗性與複製起點，留下純淨單拷貝基因迴路。⚠️ 注意：未插入目標片段的空 pOSIP 骨架帶有 ccdB 致死基因，平時保存與擴增必須使用 ccdB 抗性菌株（如 DB3.1 / ccdB Survival），切勿直接轉入 DH5α！",
+          desc_en: "pOSIP-CH integrates into chromosomal attB sites and pE-FLP excises the marker/origin via FRT sites for a clean single-copy knock-in. ⚠️ Warning: Empty pOSIP carries toxic ccdB—propagate only in ccdB-resistant strains (e.g., DB3.1), NOT DH5α!",
+        },
+        {
+          title_zh: "λ Red 三蛋白協同同源重組（Gam / Exo / Bet）vs. Cre / FLP",
+          title_en: "λ Red Recombineering Trio (Gam / Exo / Bet) vs. Cre / FLP",
+          desc_zh: "λ Red 利用僅 40–50 bp 短同源臂即可將線性 PCR 片段寫入 E. coli 染色體：Gam 抑制宿主 RecBCD 核酸酶避免線性 DNA 被切碎；Exo 自 5'→3' 回切露出 3' 單股同源臂；Bet 包覆單股並促進退火重組。Cre (辨識 loxP) 與 FLP (辨識 FRT) 則用於基因翻轉開關或切除抗性標記。",
+          desc_en: "λ Red integrates PCR cassettes with 40–50 bp homology arms: Gam blocks host RecBCD degradation, Exo chews back 5'→3' to expose 3' overhangs, and Bet promotes ssDNA annealing. Cre (loxP) and FLP (FRT) mediate excision or inversion switches.",
+        },
+        {
+          title_zh: "經典 BioBrick RFC 10（EcoRI / XbaI / SpeI / PstI 成對串聯）",
+          title_en: "Classic BioBrick RFC 10 (EcoRI / XbaI / SpeI / PstI)",
+          desc_zh: "利用 XbaI (T^CTAGA) 與 SpeI (A^CTAGT) 切割後具相同 CTAG 黏性末端但連接後形成不可再切之 8-bp 疤痕（TACTAGAG），可無限成對串聯。注意其限制酶切位與 Golden Gate 系統不同。",
+          desc_en: "XbaI and SpeI share CTAG sticky ends that ligate into an uncuttable 8-bp scar (TACTAGAG), enabling idempotent pairwise assembly.",
+        },
+      ],
+      tip_zh: "實戰提醒：使用 pOSIP-CH 建構時，空載體必須在 ccdB 抗性菌株擴增；組裝成功取代 ccdB 後即可正常轉入 DH5α / MG1655 進行染色體整合。",
+      tip_en: "Lab Tip: Propagate empty pOSIP-CH only in ccdB-resistant strains; once your insert replaces ccdB, transform normally into DH5α/MG1655 for chromosomal integration.",
+      renderSvg: (s, lang) => {
+        const zh = lang === "zh";
+        if (s === 0) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#0ea5e9" font-size="12" font-weight="700">${zh ? "pOSIP 一步染色體整合 + pE-FLP 切除抗性骨架 → 穩定單拷貝（免抗生素）" : "pOSIP One-Step Integration + pE-FLP Excision → Stable Single-Copy (Antibiotic-Free)"}</text>
+            <rect x="24" y="52" width="160" height="58" rx="10" fill="#6366f1" opacity="0.16" stroke="#6366f1" stroke-width="2" />
+            <text x="104" y="76" fill="#6366f1" font-size="11" font-weight="700" text-anchor="middle">pOSIP-CH + Circuit</text>
+            <text x="104" y="96" fill="#ef4444" font-size="9.5" font-weight="700" text-anchor="middle">${zh ? "⚠️ 空載體含 ccdB 致死" : "⚠️ Empty has ccdB"}</text>
+            <text x="212" y="84" fill="#10b981" font-size="13" font-weight="700" text-anchor="middle">attP×attB →</text>
+            <rect x="244" y="52" width="170" height="58" rx="10" fill="#10b981" opacity="0.16" stroke="#10b981" stroke-width="2" />
+            <text x="329" y="76" fill="#059669" font-size="11" font-weight="700" text-anchor="middle">${zh ? "整合入染色體 attB" : "Integrated at attB"}</text>
+            <text x="329" y="96" fill="var(--text-subtle)" font-size="9.5" text-anchor="middle">FRT — [Backbone] — FRT</text>
+            <text x="444" y="84" fill="#f59e0b" font-size="11" font-weight="700" text-anchor="middle">+pE-FLP →</text>
+            <rect x="476" y="52" width="140" height="58" rx="10" fill="#059669" />
+            <text x="546" y="78" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">${zh ? "純淨單拷貝迴路" : "Clean Single-Copy"}</text>
+            <text x="546" y="96" fill="#d1fae5" font-size="9.5" text-anchor="middle">${zh ? "免抗生素・零流失" : "Markerless · Stable"}</text>
+            <text x="24" y="140" fill="var(--text-subtle)" font-size="10.5">${zh ? "單拷貝染色體整合可徹底消除質體拷貝數波動，特別適合精密邏輯閘與長期發酵。" : "Single-copy integration eliminates plasmid copy-number noise for precision circuits and fermentation."}</text>
+          `);
+        }
+        if (s === 1) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#8b5cf6" font-size="12" font-weight="700">${zh ? "λ Red 三蛋白協同同源重組（40–50 bp 短同源臂精準編輯染色體）" : "λ Red Recombineering Trio (40–50 bp Short-Homology Chromosomal Editing)"}</text>
+            <rect x="26" y="48" width="178" height="68" rx="10" fill="var(--surface-2)" stroke="#ef4444" stroke-width="1.8" />
+            <text x="115" y="70" fill="#ef4444" font-size="12" font-weight="700" text-anchor="middle">1. Gam</text>
+            <text x="115" y="89" fill="var(--text)" font-size="10" text-anchor="middle">${zh ? "抑制宿主 RecBCD" : "Inhibits host RecBCD"}</text>
+            <text x="115" y="104" fill="var(--text-subtle)" font-size="9.5" text-anchor="middle">${zh ? "防止線性 PCR 被降解" : "Protects linear dsDNA"}</text>
+            <rect x="228" y="48" width="178" height="68" rx="10" fill="var(--surface-2)" stroke="#0ea5e9" stroke-width="1.8" />
+            <text x="317" y="70" fill="#0ea5e9" font-size="12" font-weight="700" text-anchor="middle">2. Exo (5'→3')</text>
+            <text x="317" y="89" fill="var(--text)" font-size="10" text-anchor="middle">${zh ? "由 5' 端回切雙股" : "Chews back 5' strand"}</text>
+            <text x="317" y="104" fill="var(--text-subtle)" font-size="9.5" text-anchor="middle">${zh ? "暴露 3' 單股同源臂" : "Exposes 3' ssDNA arm"}</text>
+            <rect x="430" y="48" width="184" height="68" rx="10" fill="var(--surface-2)" stroke="#10b981" stroke-width="1.8" />
+            <text x="522" y="70" fill="#10b981" font-size="12" font-weight="700" text-anchor="middle">3. Bet</text>
+            <text x="522" y="89" fill="var(--text)" font-size="10" text-anchor="middle">${zh ? "包覆保護 3' 單股" : "Coats 3' ssDNA arm"}</text>
+            <text x="522" y="104" fill="var(--text-subtle)" font-size="9.5" text-anchor="middle">${zh ? "促成染色體退火重組" : "Drives annealing knock-in"}</text>
+            <text x="24" y="140" fill="var(--text-subtle)" font-size="10.5">${zh ? "Cre (loxP) / FLP (FRT) 則用於基因記憶翻轉開關（Recombinase Logic）或切除抗性卡匣。" : "Cre (loxP) and FLP (FRT) enable genetic memory inversion switches or antibiotic marker removal."}</text>
+          `);
+        }
+        return buildCloningSVG("integration_biobrick", 0, lang);
+      },
     },
 
     // 2. Regulatory
@@ -423,32 +664,86 @@
       },
     },
     rbs: {
-      title_zh: "單順反子 RBS vs 雙順反子絕緣設計 (BCD) 作用原理",
-      title_en: "Monocistronic RBS vs. Bicistronic Design (BCD) Principle",
-      text_zh: "傳統單順反子 RBS (如 B0034) 易與下游基因 5' 端摺疊成抑制性 mRNA 髮夾，導致表現量難以預測；Mutalik et al. (2013) 開發的雙順反子設計 (BCD) 利用上游前導核糖體的解旋酶活性強行攤平 mRNA 二級結構，讓第二組 SD2 穩定起始目標基因轉譯。",
-      text_en: "Classic monocistronic RBSs (e.g., B0034) can fold with the 5' CDS into inhibitory hairpins. Mutalik et al. (2013) Bicistronic Designs (BCDs) use an upstream leader ribosome's helicase activity to unwind secondary structures, guaranteeing context-independent translation.",
-      toggles: [{ zh: "雙順反子 BCD (抗二級結構干擾)", en: "Bicistronic BCD (Insulated)" }, { zh: "傳統單順反子 RBS (易受髮夾影響)", en: "Monocistronic RBS (Context-Sensitive)" }],
+      title_zh: "RiboJ 核酶絕緣子與雙順反子 (BCD) 消除 5' UTR 結構干擾原理",
+      title_en: "RiboJ Ribozyme Insulation & Bicistronic Design (BCD) Principle",
+      text_zh: "更換啟動子或 CDS 時，轉錄起始點 (+1) 遺留的可變 5' UTR 常與 RBS 摺疊成抑制性 mRNA 髮夾，使表現量暴跌數十倍！合成生物學有兩大絕緣解法：① 在啟動子與 RBS 間加入 RiboJ 自切割核酶（切出標準化開放 5' 端），② 使用 BCD 雙順反子（利用上游核糖體解旋酶活性強行攤平髮夾）。",
+      text_en: "Swapping promoters or CDSs leaves variable 5' UTRs that fold into inhibitory hairpins over the RBS, causing 10–100× unpredictability. Two gold-standard insulators solve this: (1) RiboJ self-cleaving ribozyme standardizes the 5' end, and (2) Bicistronic Designs (BCD) use a leader ribosome's helicase to melt downstream hairpins.",
+      toggles: [
+        { zh: "問題：無絕緣子（5' 髮夾遮蔽 RBS）", en: "Problem: Uninsulated Hairpin" },
+        { zh: "解法 1：加入 RiboJ 自切割核酶", en: "Fix 1: RiboJ Self-Cleavage" },
+        { zh: "解法 2：雙順反子 BCD 解旋交接", en: "Fix 2: Bicistronic BCD" },
+      ],
+      stepNotes: [
+        {
+          title_zh: "無絕緣子 RBS（上下文相依性 Context Effect）",
+          title_en: "Uninsulated RBS (Context-Dependent Hairpin Trapping)",
+          desc_zh: "不同啟動子的轉錄起始序列 (+1) 與下游 CDS 前 30 nt 易與 Shine-Dalgarno (SD) 序列互補配對成莖環髮夾，直接阻擋 30S 核糖體結合，導致同一個 RBS 搭配不同啟動子或基因時強度相差 10–100 倍。",
+          desc_en: "Variable promoter +1 leaders and 5' CDS bases pair with the Shine-Dalgarno (SD) motif into an inhibitory hairpin, sterically blocking 30S ribosome binding and causing 10–100× expression variability.",
+        },
+        {
+          title_zh: "RiboJ 鎚頭型自切割核酶（Lou et al., 2012 Nature Biotech）",
+          title_en: "RiboJ Hammerhead Ribozyme Insulator (Lou et al., 2012)",
+          desc_zh: "RiboJ 轉錄成 mRNA 後會自行摺疊並精準切斷上游所有來自啟動子的可變 5' 序列，永遠留下完全一致且開放的 23-nt 髮夾結構與暴露的 RBS，使啟動子與 RBS 強度完美解耦（可線性相乘預測）！",
+          desc_en: "Upon transcription, RiboJ folds into a hammerhead ribozyme and self-cleaves off the entire variable upstream 5' leader, leaving an identical, exposed RBS regardless of which promoter drove transcription.",
+        },
+        {
+          title_zh: "雙順反子 BCD（Mutalik et al., 2013 Nature Methods）",
+          title_en: "Bicistronic Design BCD (Mutalik et al., 2013)",
+          desc_zh: "上游強 SD1 啟動短前導胜肽轉譯，核糖體本身的 mRNA 解旋酶活性會一路強行拆開任何下游二級結構，並透過重疊終止/起始密碼子（TAATG）精準交接至 SD2 翻譯目標 CDS。",
+          desc_en: "An upstream leader ribosome driven by SD1 uses its intrinsic helicase activity to unwind any downstream CDS hairpins, handing off cleanly to SD2 via an overlapping stop/start junction.",
+        },
+      ],
+      tip_zh: "最佳實踐：精準定量迴路或 Cello 邏輯閘請使用「Promoter + RiboJ + RBS」或「BCD2 / BCD8 / BCD12」；若為簡單過表現則可選用經典 B0034。",
+      tip_en: "Best Practice: Use Promoter + RiboJ + RBS or BCD2/BCD8/BCD12 for predictable quantitative circuits; classic B0034 works well for routine overexpression.",
       renderSvg: (s, lang) => {
-        const bcd = s === 0;
         const zh = lang === "zh";
+        if (s === 0) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#f43f5e" font-size="12.5" font-weight="700">${zh ? "無絕緣子：啟動子 5' 可變序列與 RBS 摺疊成抑制性髮夾，30S 核糖體受阻" : "Uninsulated: Variable 5' Promoter Leader Folds into Hairpin, Blocking 30S Ribosome"}</text>
+            <line x1="36" y1="104" x2="215" y2="104" stroke="#94a3b8" stroke-width="4" />
+            <text x="120" y="94" fill="var(--text-subtle)" font-size="10" text-anchor="middle">${zh ? "5' 可變序列" : "Variable 5' UTR"}</text>
+            <path d="M 215 104 L 215 58 C 215 38, 265 38, 265 58 L 265 104" fill="none" stroke="#f43f5e" stroke-width="4.5" />
+            <line x1="224" y1="74" x2="256" y2="74" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3 2" />
+            <line x1="224" y1="88" x2="256" y2="88" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3 2" />
+            <text x="240" y="34" fill="#f43f5e" font-size="10.5" font-weight="700" text-anchor="middle">${zh ? "抑制性髮夾遮蔽 RBS" : "Hairpin Traps RBS"}</text>
+            <ellipse cx="325" cy="64" rx="28" ry="14" fill="#64748b" opacity="0.6" />
+            <text x="325" y="68" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">30S ✕</text>
+            <line x1="265" y1="104" x2="585" y2="104" stroke="#94a3b8" stroke-width="4" />
+            <rect x="360" y="90" width="215" height="28" rx="6" fill="#64748b" />
+            <text x="467" y="108" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">${zh ? "Target CDS（表現低且不可測）" : "Target CDS (Unpredictable)"}</text>
+            <text x="24" y="143" fill="var(--text-subtle)" font-size="10.5">${zh ? "切換上方「解法 1 (RiboJ)」或「解法 2 (BCD)」查看標準絕緣機制。" : "Click Fix 1 (RiboJ) or Fix 2 (BCD) above to see how synthetic biologists insulate translation."}</text>
+          `);
+        }
+        if (s === 1) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#0ea5e9" font-size="12.5" font-weight="700">${zh ? "加入 RiboJ 自切割核酶：精準切棄可變 5' 端，留下一致開放的 RBS！" : "RiboJ Self-Cleaving Ribozyme: Trims Variable 5' End → Consistent Open RBS!"}</text>
+            <line x1="34" y1="98" x2="132" y2="98" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="5 3" />
+            <text x="82" y="86" fill="#94a3b8" font-size="9.5" text-anchor="middle">${zh ? "被切棄 5' 端" : "Discarded 5'"}</text>
+            <text x="152" y="104" fill="#ef4444" font-size="22" font-weight="700" text-anchor="middle">✂</text>
+            <path d="M 174 102 L 174 68 C 174 52, 212 52, 212 68 L 212 102" fill="none" stroke="#0ea5e9" stroke-width="3.5" />
+            <text x="193" y="47" fill="#0ea5e9" font-size="10" font-weight="700" text-anchor="middle">RiboJ (Self-Cut)</text>
+            <line x1="212" y1="98" x2="585" y2="98" stroke="#10b981" stroke-width="4" />
+            <rect x="242" y="86" width="76" height="24" rx="5" fill="#8b5cf6" />
+            <text x="280" y="102" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">Open RBS</text>
+            <ellipse cx="280" cy="60" rx="28" ry="14" fill="#0ea5e9" />
+            <text x="280" y="64" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">30S ✓</text>
+            <rect x="342" y="84" width="232" height="28" rx="6" fill="#10b981" />
+            <text x="458" y="102" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">${zh ? "Target CDS（表現高度可預測）" : "Target CDS (Predictable Output)"}</text>
+            <text x="24" y="143" fill="var(--text-subtle)" font-size="10.5">${zh ? "RiboJ 讓啟動子強度與 RBS 強度完全解耦，更換上游啟動子不再干擾下游轉譯效率。" : "RiboJ decouples promoter identity from RBS translation efficiency across different contexts."}</text>
+          `);
+        }
         return svgWrap(`
           <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
-          <text x="24" y="30" fill="#8b5cf6" font-size="12.5" font-weight="700">${bcd ? (zh ? "雙順反子 BCD：上游核糖體邊譯邊解開 mRNA 摺疊，精準交接至 SD2" : "BCD: Translating leader ribosome melts mRNA hairpins, exposing SD2 reliably") : (zh ? "單順反子 RBS：5' UTR 與 CDS 前端可能互補形成髮夾，遮蔽核糖體結合" : "Monocistronic RBS: 5' UTR–CDS base pairing can sequester the Shine-Dalgarno site")}</text>
-          ${bcd ? `
-            <line x1="40" y1="98" x2="600" y2="98" stroke="#8b5cf6" stroke-width="4" />
-            <rect x="70" y="86" width="54" height="24" rx="5" fill="#6366f1" /><text x="97" y="102" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">SD1</text>
-            <rect x="130" y="86" width="130" height="24" rx="5" fill="#a855f7" /><text x="195" y="102" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">Leader Peptide</text>
-            <rect x="266" y="86" width="54" height="24" rx="5" fill="#ec4899" /><text x="293" y="102" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">SD2</text>
-            <rect x="330" y="84" width="230" height="28" rx="6" fill="#10b981" /><text x="445" y="102" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">Target CDS (穩定表現)</text>
-            <ellipse cx="220" cy="64" rx="26" ry="13" fill="#0ea5e9" /><text x="220" y="68" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">Ribosome →</text>
-          ` : `
-            <line x1="40" y1="104" x2="220" y2="104" stroke="#94a3b8" stroke-width="4" />
-            <path d="M 220 104 L 220 62 C 220 44, 260 44, 260 62 L 260 104" fill="none" stroke="#f43f5e" stroke-width="4" />
-            <line x1="260" y1="104" x2="580" y2="104" stroke="#94a3b8" stroke-width="4" />
-            <text x="240" y="38" fill="#f43f5e" font-size="11" font-weight="700" text-anchor="middle">${zh ? "抑制性髮夾遮蔽 SD" : "Hairpin traps SD"}</text>
-            <rect x="310" y="92" width="230" height="26" rx="6" fill="#64748b" /><text x="425" y="109" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Target CDS (表現受序列影響)</text>
-          `}
-          <text x="24" y="144" fill="var(--text-subtle)" font-size="11">${zh ? "建議：高可靠度迴路優先選擇 BCD1/2/8/12/13；經典裝置與簡單表現可選 B0034/B0030/B0032。" : "Tip: Prefer BCD1/2/8/12/13 for predictable circuits; B0034/B0030/B0032 for classic builds."}</text>
+          <text x="24" y="29" fill="#8b5cf6" font-size="12.5" font-weight="700">${zh ? "雙順反子 BCD：上游前導核糖體邊譯邊解開 mRNA 髮夾，精準交接至 SD2" : "Bicistronic BCD: Translating Leader Ribosome Melts Hairpins & Hands Off to SD2"}</text>
+          <line x1="40" y1="98" x2="600" y2="98" stroke="#8b5cf6" stroke-width="4" />
+          <rect x="70" y="86" width="54" height="24" rx="5" fill="#6366f1" /><text x="97" y="102" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">SD1</text>
+          <rect x="130" y="86" width="130" height="24" rx="5" fill="#a855f7" /><text x="195" y="102" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">Leader Peptide</text>
+          <rect x="266" y="86" width="54" height="24" rx="5" fill="#ec4899" /><text x="293" y="102" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">SD2</text>
+          <rect x="330" y="84" width="230" height="28" rx="6" fill="#10b981" /><text x="445" y="102" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">${zh ? "Target CDS（穩定表現）" : "Target CDS (Insulated)"}</text>
+          <ellipse cx="220" cy="64" rx="28" ry="13" fill="#0ea5e9" /><text x="220" y="68" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">Ribosome →</text>
+          <text x="24" y="143" fill="var(--text-subtle)" font-size="10.5">${zh ? "建議：高可靠度迴路優先選擇 BCD1/2/8/12/13；同時防禦上游 5' UTR 與下游 CDS 5' 端摺疊。" : "Tip: BCD1/2/8/12/13 protect against BOTH upstream 5' UTR and downstream 5' CDS folding."}</text>
         `);
       },
     },
@@ -543,11 +838,27 @@
       },
     },
     reporter_luc: {
-      title_zh: "冷光酵素 (Bioluminescent Luciferases) 催化發光原理",
-      title_en: "Bioluminescent Luciferase Catalysis Principle",
-      text_zh: "冷光酶催化螢光素 (Luciferin / Coelenterazine) 氧化直接產生光子，完全不需外部激發光，因此沒有細胞自發螢光背景！單一酵素分子可持續催化訊號放大，靈敏度與動態範圍遠勝螢光蛋白（高達 6–8 個數量級）。",
-      text_en: "Luciferases oxidize luciferin/coelenterazine to emit photons directly without external excitation—eliminating autofluorescence background and delivering 6–8 orders of magnitude dynamic range.",
+      title_zh: "冷光酵素 (Bioluminescent Luciferases) 與雙冷光正交校正原理",
+      title_en: "Bioluminescent Luciferases & Dual-Luciferase Orthogonal Normalization",
+      text_zh: "冷光酶催化螢光素 (Luciferin / Coelenterazine) 氧化直接產生光子，無需外部激發光而完全消除自發螢光背景，動態範圍達 6–8 個數量級！更可將 Fluc（560 nm，需 ATP + D-Luciferin）與 Rluc（480 nm，免 ATP + Coelenterazine）同管聯用，達成高精準「雙冷光正交標準化」。",
+      text_en: "Luciferases oxidize luciferin/coelenterazine to emit photons directly without excitation light—eliminating autofluorescence with 6–8 logs dynamic range. Pairing Fluc (560 nm, ATP + D-Luciferin) and Rluc (480 nm, ATP-free + Coelenterazine) enables orthogonal Dual-Luciferase normalization in one well.",
       toggles: [{ zh: "Firefly (需 ATP, 560 nm)", en: "Firefly (ATP-dep, 560 nm)" }, { zh: "Renilla / Gaussia (免 ATP, 480 nm)", en: "Renilla / Gaussia (ATP-free, 480 nm)" }],
+      stepNotes: [
+        {
+          title_zh: "Firefly Luciferase (Fluc)：目標啟動子高靈敏定量通道（560 nm 黃綠光）",
+          title_en: "Firefly Luciferase (Fluc): Experimental Reporter Channel (560 nm)",
+          desc_zh: "Fluc 催化 D-Luciferin + ATP + Mg²⁺ + O₂ 發射 560 nm 黃綠光，廣泛作為待測啟動子/調控迴路的實驗報導基因（亦可反映細胞內 ATP 活性）。",
+          desc_en: "Fluc oxidizes D-Luciferin with ATP + Mg²⁺ + O₂ to emit 560 nm yellow-green light, serving as the primary experimental reporter for weak or inducible promoters.",
+        },
+        {
+          title_zh: "Renilla / Gaussia (Rluc/Gluc)：免 ATP 內參通道（480 nm 藍光）",
+          title_en: "Renilla / Gaussia (Rluc/Gluc): ATP-Independent Internal Control (480 nm)",
+          desc_zh: "Rluc/Gluc 以 Coelenterazine + O₂ 發射 480 nm 藍光且不依賴 ATP（Gluc 更可分泌至培養液免裂解取樣）。以組成型啟動子驅動 Rluc 作為內參，計算 Fluc / Rluc 比值即可完全消除轉染效率與細胞數誤差！",
+          desc_en: "Rluc/Gluc use Coelenterazine + O₂ without ATP to emit 480 nm blue light (Gluc is naturally secreted for live supernatant assays). Normalizing Fluc / Rluc cancels transfection and cell-count variance.",
+        },
+      ],
+      tip_zh: "雙冷光實戰：於同一孔中先測 Fluc（加 D-Luciferin），再加入 Stop & Glo 淬滅 Fluc 並啟動 Rluc（Coelenterazine），即可取得零背景、跨孔可比的精準比值。",
+      tip_en: "Dual-Luciferase Tip: Measure Fluc first with D-Luciferin, then quench Fluc and activate Rluc with Coelenterazine in the same well for ultra-precise normalized ratios.",
       renderSvg: (s, lang) => {
         const fluc = s === 0;
         const zh = lang === "zh";
@@ -567,25 +878,66 @@
       },
     },
     reporter_chromo_enz: {
-      title_zh: "呈色酵素 (Chromogenic Enzymes) 催化放大顯色原理",
-      title_en: "Chromogenic Enzyme Catalytic Amplification Principle",
-      text_zh: "單一呈色酵素分子可連續將數千至數百萬個無色受質轉化為有色產物（如 LacZα 水解 X-gal 呈藍色、HRP 氧化 TMB 呈藍色、RUBY 三酵素將內源酪胺酸轉為鮮紅甜菜紅素），具極高肉眼靈敏度與訊號放大效應。",
-      text_en: "A single enzyme turns over thousands of colorless substrate molecules into vivid visible dye (LacZα+X-gal, HRP+TMB, or substrate-free RUBY betalain synthesis), providing strong catalytic amplification.",
-      toggles: [{ zh: "外加受質型 (LacZ / HRP / CIAP)", en: "Exogenous Substrate (LacZ/HRP)" }, { zh: "免受質代謝路徑 (RUBY 甜菜紅素)", en: "Substrate-Free (RUBY Betalain)" }],
+      title_zh: "呈色酵素放大原理 & 植物 RUBY 甜菜紅素三步免受質生合成",
+      title_en: "Chromogenic Enzyme Amplification & RUBY 3-Step Betalain Pathway",
+      text_zh: "單一呈色酵素分子可連續將數千至數百萬個無色受質轉化為有色產物（LacZα/X-gal、HRP/TMB）；植物 RUBY 系統則以單一 2A 串聯卡匣同時表現 CYP76AD1、DODA 與 GT 三種酵素，將細胞內源 L-酪胺酸直接轉化為鮮紅甜菜紅素（Betanin），免除葉綠素自發螢光干擾與破壞性 GUS 染色！",
+      text_en: "A single enzyme turns over thousands of dye molecules (LacZα+X-gal, HRP+TMB); the plant RUBY cassette co-expresses CYP76AD1, DODA, and GT via 2A peptides to convert endogenous L-Tyrosine into vivid red Betanin—avoiding chlorophyll autofluorescence and destructive GUS staining!",
+      toggles: [{ zh: "外加受質型 (LacZ / HRP / CIAP)", en: "Exogenous Substrate (LacZ/HRP)" }, { zh: "植物免受質三步路徑 (RUBY 甜菜紅素)", en: "Substrate-Free 3-Step (RUBY Betalain)" }],
+      stepNotes: [
+        {
+          title_zh: "外加受質催化放大（LacZα + X-gal / HRP + TMB / CIAP）",
+          title_en: "Exogenous Substrate Amplification (LacZα / HRP / CIAP)",
+          desc_zh: "適合藍白篩選（LacZα）、ELISA 免疫比色（HRP）與試紙型低成本生物感測器。透過酵素週轉率可將微量訊號放大 10³–10⁶ 倍。",
+          desc_en: "Ideal for blue-white cloning screens (LacZα), ELISA (HRP/TMB), and paper-based biosensors with 10³–10⁶× catalytic amplification.",
+        },
+        {
+          title_zh: "RUBY 三步甜菜紅素生合成路徑（CYP76AD1 → DODA → GT）",
+          title_en: "RUBY 3-Enzyme Betalain Synthesis (CYP76AD1 → DODA → GT)",
+          desc_zh: "① 細胞色素 P450 CYP76AD1 將內源 L-Tyrosine 氧化為 L-DOPA 及 cyclo-DOPA；② DODA 裂解 L-DOPA 芳香環生成甜菜醛酸（Betalamic acid）並與 cyclo-DOPA 自發縮合；③ 葡萄糖基轉移酶（GT）糖基化穩定形成鮮紅水溶性 Betanin，活體植物肉眼即清晰可見！",
+          desc_en: "(1) CYP76AD1 hydroxylates endogenous L-Tyrosine into L-DOPA & cyclo-DOPA; (2) DODA cleaves L-DOPA to betalamic acid which condenses with cyclo-DOPA; (3) Glucosyltransferase (GT) stabilizes it into vivid red Betanin visible in living plants!",
+        },
+      ],
+      tip_zh: "植物轉殖優勢：GFP 在綠色植物組織常被葉綠素紅色自發螢光淹沒，而 GUS 染色會殺死樣本；RUBY 完全免受質、免儀器、且不破壞活體植株！",
+      tip_en: "Plant Advantage: Unlike GFP (masked by chlorophyll autofluorescence) or GUS (destructive staining), RUBY is non-invasive, substrate-free, and visible by naked eye.",
       renderSvg: (s, lang) => {
         const ruby = s === 1;
         const zh = lang === "zh";
+        if (ruby) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#be123c" font-size="12" font-weight="700">${zh ? "RUBY 單一 2A 卡匣三步酵素路徑：內源 L-Tyrosine → 鮮紅甜菜紅素 (Betanin)" : "RUBY Single 2A Cassette 3-Step Pathway: Endogenous L-Tyrosine → Vivid Red Betanin"}</text>
+            <rect x="20" y="62" width="102" height="44" rx="8" fill="var(--surface-2)" stroke="var(--border)" />
+            <text x="71" y="82" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">L-Tyrosine</text>
+            <text x="71" y="97" fill="var(--text-subtle)" font-size="9" text-anchor="middle">${zh ? "(細胞內源)" : "(Endogenous)"}</text>
+            <text x="155" y="76" fill="#be123c" font-size="9.5" font-weight="700" text-anchor="middle">CYP76AD1</text>
+            <text x="155" y="92" fill="#be123c" font-size="13" font-weight="700" text-anchor="middle">──→</text>
+            <rect x="188" y="62" width="108" height="44" rx="8" fill="#fda4af" opacity="0.3" stroke="#f43f5e" />
+            <text x="242" y="81" fill="var(--text)" font-size="10" font-weight="700" text-anchor="middle">L-DOPA /</text>
+            <text x="242" y="96" fill="var(--text)" font-size="10" font-weight="700" text-anchor="middle">cyclo-DOPA</text>
+            <text x="326" y="76" fill="#be123c" font-size="9.5" font-weight="700" text-anchor="middle">DODA</text>
+            <text x="326" y="92" fill="#be123c" font-size="13" font-weight="700" text-anchor="middle">──→</text>
+            <rect x="356" y="62" width="106" height="44" rx="8" fill="#fb7185" opacity="0.35" stroke="#e11d48" />
+            <text x="409" y="81" fill="var(--text)" font-size="10" font-weight="700" text-anchor="middle">Betalamic</text>
+            <text x="409" y="96" fill="var(--text)" font-size="10" font-weight="700" text-anchor="middle">acid + cyclo</text>
+            <text x="488" y="76" fill="#be123c" font-size="9.5" font-weight="700" text-anchor="middle">GT</text>
+            <text x="488" y="92" fill="#be123c" font-size="13" font-weight="700" text-anchor="middle">──→</text>
+            <rect x="514" y="60" width="104" height="48" rx="10" fill="#be123c" />
+            <text x="566" y="82" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Betanin</text>
+            <text x="566" y="98" fill="#ffe4e6" font-size="9.5" text-anchor="middle">${zh ? "鮮紅活體顯色" : "Vivid Red"}</text>
+            <text x="24" y="140" fill="var(--text-subtle)" font-size="10.5">${zh ? "免外加受質、免螢光顯微鏡，完美避開植物葉綠素自發螢光與破壞性 GUS 染色。" : "Zero substrate, zero microscope—bypasses plant chlorophyll autofluorescence and destructive GUS."}</text>
+          `);
+        }
         return svgWrap(`
           <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
-          <text x="24" y="30" fill="${ruby ? "#be123c" : "#0284c7"}" font-size="12.5" font-weight="700">${ruby ? (zh ? "RUBY 途徑：內源 L-Tyrosine → CYP76AD1 → DODA → GT → 鮮紅甜菜紅素" : "RUBY Pathway: Endogenous L-Tyrosine → 3 Enzymes → Vivid Red Betalain") : (zh ? "催化放大：1 個酵素分子 → 轉化數千個無色受質 → 高靈敏度可見顯色" : "Catalytic Amplification: 1 Enzyme → Thousands of Dye Molecules")}</text>
+          <text x="24" y="30" fill="#0284c7" font-size="12.5" font-weight="700">${zh ? "催化放大：1 個酵素分子 → 轉化數千個無色受質 → 高靈敏度可見顯色" : "Catalytic Amplification: 1 Enzyme → Thousands of Dye Molecules"}</text>
           <rect x="44" y="64" width="145" height="44" rx="10" fill="var(--surface-2)" stroke="var(--border)" />
-          <text x="116" y="90" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">${ruby ? "L-Tyrosine (內源)" : "X-gal / TMB / Nitrocefin"}</text>
+          <text x="116" y="90" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">X-gal / TMB / Nitrocefin</text>
           <text x="215" y="90" fill="var(--text-subtle)" font-size="18">→</text>
-          <rect x="245" y="58" width="150" height="56" rx="12" fill="${ruby ? "#be123c" : "#0284c7"}" />
-          <text x="320" y="90" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">${ruby ? "RUBY (3 Enzymes)" : "LacZα / HRP / CIAP"}</text>
+          <rect x="245" y="58" width="150" height="56" rx="12" fill="#0284c7" />
+          <text x="320" y="90" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">LacZα / HRP / CIAP</text>
           <text x="422" y="90" fill="var(--text-subtle)" font-size="18">→</text>
-          <rect x="452" y="64" width="148" height="44" rx="10" fill="${ruby ? "#e11d48" : "#1d4ed8"}" />
-          <text x="526" y="90" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">${ruby ? "Betalain (鮮紅)" : (zh ? "放大呈色產物" : "Amplified Visible Dye")}</text>
+          <rect x="452" y="64" width="148" height="44" rx="10" fill="#1d4ed8" />
+          <text x="526" y="90" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">${zh ? "放大呈色產物" : "Amplified Visible Dye"}</text>
         `);
       },
     },
@@ -696,23 +1048,101 @@
       },
     },
     enz_plastic: {
-      title_zh: "PET 塑膠雙酵素串聯降解路徑 (IsPETase + BHETase)",
-      title_en: "Two-Step PET Plastic Depolymerization (IsPETase + BHETase)",
-      text_zh: "IsPETase（含野生型及 W159H/S238F 等耐熱高活性工程突變體）將固態 PET 聚酯水解為 MHET 與 BHET；套件中的 BHETase 1 再將 BHET 進一步分解為對苯二甲酸 (TPA) 與乙二醇 (EG) 單體，解除中間產物抑制並達成閉環回收。",
-      text_en: "IsPETase (WT and thermostable engineered mutants) depolymerizes solid PET into MHET/BHET; BHETase 1 hydrolyzes BHET into monomers (TPA + EG), relieving product inhibition for circular upcycling.",
-      toggles: [{ zh: "步驟 1：IsPETase 水解 PET", en: "Step 1: IsPETase Hydrolysis" }, { zh: "步驟 2：BHETase 釋放單體", en: "Step 2: BHETase Monomer Release" }],
+      title_zh: "IsPETase / BHETase 塑膠雙酵素四步催化機轉",
+      title_en: "4-Step Molecular Catalysis of PET Plastic Depolymerization (IsPETase + BHETase)",
+      text_zh: "IsPETase 屬於絲胺酸水解酶家族，以較寬敞的疏水性活性裂縫（W185 擺動 + S238F）在溫和條件（30–50°C）下鎖定結晶態 PET 聚酯並以 Ser160–His237–Asp206 催化三聯體切斷酯鍵；套件中的 BHETase 1 再協同將中間產物完全單體化為對苯二甲酸 (TPA) 與乙二醇 (EG)。",
+      text_en: "IsPETase is a serine hydrolase whose wide hydrophobic active cleft (wobbling W185 + S238F) binds crystalline PET at mild temperatures (30–50°C) and cleaves ester bonds via a Ser160–His237–Asp206 catalytic triad; BHETase 1 then depolymerizes intermediates completely into TPA + EG monomers.",
+      toggles: [
+        { zh: "步驟 1：疏水裂縫結合 PET", en: "Step 1: PET Binding" },
+        { zh: "步驟 2：催化三聯體親核攻擊", en: "Step 2: Acyl-Enzyme" },
+        { zh: "步驟 3：水分子去醯基化釋放", en: "Step 3: Deacylation" },
+        { zh: "步驟 4：BHETase 完全單體化", en: "Step 4: BHETase Synergy" },
+      ],
+      stepNotes: [
+        {
+          title_zh: "Step 1：W185 擺動與疏水性活性裂縫鎖定結晶態 PET 鏈",
+          title_en: "Step 1: Wobbling W185 & Wide Hydrophobic Cleft Bind Solid PET",
+          desc_zh: "IsPETase 的活性裂縫比傳統角質酶寬 3 倍，高度靈活的 Trp185 透過 π–π 堆積與 PET 苯環貼合，工程突變 S238F / W159H 進一步縮小並最佳化受質結合口袋，顯著提升對結晶態 PET 薄膜的親和力。",
+          desc_en: "IsPETase's active cleft is 3× wider than classic cutinases; flexible Trp185 π-stacks with PET aromatic rings, while engineered S238F/W159H mutations optimize substrate docking on crystalline PET.",
+        },
+        {
+          title_zh: "Step 2：Ser160–His237–Asp206 催化三聯體親核攻擊形成醯基中間體",
+          title_en: "Step 2: Ser160–His237–Asp206 Catalytic Triad Forms Acyl-Enzyme Intermediate",
+          desc_zh: "Asp206 穩定 His237 並奪取 Ser160 羥基質子，活化的 Ser160-O⁻ 親核攻擊 PET 酯鍵羰基碳（氧陰離子洞穩定過渡態），切斷聚酯主鏈、釋放一段醇端短鏈並形成共價「醯基-酵素中間體」。",
+          desc_en: "Asp206 polarizes His237 to deprotonate Ser160; activated Ser160-O⁻ attacks the PET ester carbonyl (stabilized by the oxyanion hole), cleaving the polymer chain into a covalent acyl-enzyme intermediate.",
+        },
+        {
+          title_zh: "Step 3：水分子去醯基化釋放 MHET / BHET 並再生催化中心",
+          title_en: "Step 3: Water-Mediated Deacylation Releases MHET / BHET",
+          desc_zh: "His237 活化一個水分子進行第二次親核攻擊，切斷 Ser160 與對苯二甲醯基的共價鍵，釋放出單羥乙基對苯二甲酸酯 (MHET) 與雙羥乙基對苯二甲酸酯 (BHET)，同時再生游離 Ser160 進入下一輪催化。",
+          desc_en: "His237 activates a water molecule to hydrolyze the acyl-enzyme bond, releasing soluble MHET/BHET oligomers and regenerating free Ser160 for the next turnover.",
+        },
+        {
+          title_zh: "Step 4：BHETase 1 協同完全單體化（TPA + EG）解除產物抑制",
+          title_en: "Step 4: BHETase 1 Complete Monomerization (TPA + EG) Relieves Product Inhibition",
+          desc_zh: "大量累積的 BHET/MHET 會回饋抑制 IsPETase 活性。雙酵素共表現加入 BHETase 1，迅速將 BHET → MHET → 對苯二甲酸 (TPA) + 乙二醇 (EG) 單體，大幅加速降解速率並支援閉環再生或微生物轉化！",
+          desc_en: "Accumulated BHET/MHET inhibits IsPETase. Co-expressing BHETase 1 rapidly converts BHET → MHET → TPA + EG monomers, relieving feedback inhibition and enabling circular upcycling.",
+        },
+      ],
+      tip_zh: "突變體選用指南：野生型 IsPETase 最適溫 ~30–37°C；追求更高活性與耐熱度優先選 W159H/S238F 雙突變或 5× 熱穩定突變體；若於 55–65°C 高溫反應可選用嗜熱角質酶 TfCut2。",
+      tip_en: "Mutant Selection: WT IsPETase peaks at 30–37°C; pick W159H/S238F or 5× thermostable mutants for higher crystallinity/stability, or thermophilic TfCut2 for 55–65°C reactions.",
       renderSvg: (s, lang) => {
-        const s2 = s === 1;
+        const zh = lang === "zh";
+        if (s === 0) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#10b981" font-size="12" font-weight="700">${zh ? "Step 1：IsPETase 寬闊疏水活性裂縫（W185 / S238F）π–π 堆積鎖定 PET 主鏈" : "Step 1: Wide Hydrophobic Cleft (W185 / S238F) Binds Crystalline PET Chain"}</text>
+            <path d="M 36 74 L 150 74 L 185 58 L 245 58 L 280 74 L 385 74 L 420 58 L 480 58 L 515 74 L 604 74" fill="none" stroke="#64748b" stroke-width="4" />
+            <rect x="188" y="48" width="54" height="22" rx="11" fill="#0ea5e9" /><text x="215" y="63" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">TPA環</text>
+            <rect x="292" y="63" width="84" height="22" rx="6" fill="#f59e0b" /><text x="334" y="78" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">C(=O)–O 酯鍵</text>
+            <rect x="423" y="48" width="54" height="22" rx="11" fill="#0ea5e9" /><text x="450" y="63" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">TPA環</text>
+            <path d="M 160 124 Q 334 86, 508 124" fill="none" stroke="#10b981" stroke-width="3" stroke-dasharray="5 3" />
+            <rect x="195" y="102" width="86" height="24" rx="8" fill="#10b981" /><text x="238" y="118" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">Trp185 (π-π)</text>
+            <rect x="385" y="102" width="96" height="24" rx="8" fill="#059669" /><text x="433" y="118" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">S238F Pocket</text>
+            <text x="24" y="145" fill="var(--text-subtle)" font-size="10.5">${zh ? "PET 酯鍵精準對齊下方催化三聯體（Ser160–His237–Asp206）。" : "PET ester bond aligns directly above the Ser160–His237–Asp206 catalytic triad."}</text>
+          `);
+        }
+        if (s === 1) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#f59e0b" font-size="12" font-weight="700">${zh ? "Step 2：Ser160–His237–Asp206 親核攻擊酯鍵羰基 → 形成醯基-酵素中間體" : "Step 2: Ser160–His237–Asp206 Nucleophilic Attack → Acyl-Enzyme Intermediate"}</text>
+            <rect x="52" y="50" width="166" height="36" rx="8" fill="#0ea5e9" /><text x="135" y="72" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">PET–C(=O)– [Acyl]</text>
+            <text x="248" y="74" fill="#ef4444" font-size="20" font-weight="700" text-anchor="middle">✂</text>
+            <rect x="280" y="50" width="146" height="36" rx="8" fill="#94a3b8" /><text x="353" y="72" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">HO–CH₂CH₂–PET ↗</text>
+            <rect x="444" y="46" width="168" height="44" rx="8" fill="#f59e0b" opacity="0.18" stroke="#f59e0b" />
+            <text x="528" y="65" fill="#d97706" font-size="10.5" font-weight="700" text-anchor="middle">${zh ? "氧陰離子洞穩定過渡態" : "Oxyanion Hole"}</text>
+            <text x="528" y="81" fill="var(--text-subtle)" font-size="9.5" text-anchor="middle">Tyr87 / Met161 NH</text>
+            <!-- Triad -->
+            <rect x="92" y="102" width="100" height="26" rx="8" fill="#ef4444" /><text x="142" y="119" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">Ser160–O⁻ ↑</text>
+            <rect x="218" y="102" width="96" height="26" rx="8" fill="#8b5cf6" /><text x="266" y="119" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">His237 (H⁺)</text>
+            <rect x="340" y="102" width="96" height="26" rx="8" fill="#6366f1" /><text x="388" y="119" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">Asp206 (−)</text>
+            <text x="24" y="145" fill="var(--text-subtle)" font-size="10.5">${zh ? "Ser160 共價鍵結對苯二甲醯基，同時釋放下游醇端聚酯短鏈。" : "Ser160 forms a covalent acyl-enzyme bond while releasing the alcohol-terminated fragment."}</text>
+          `);
+        }
+        if (s === 2) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#0ea5e9" font-size="12" font-weight="700">${zh ? "Step 3：水分子去醯基化釋放水溶性 MHET / BHET 並再生催化三聯體" : "Step 3: Water-Mediated Deacylation Releases MHET / BHET & Regenerates Ser160"}</text>
+            <rect x="36" y="58" width="150" height="44" rx="8" fill="#f59e0b" opacity="0.22" stroke="#f59e0b" stroke-width="2" />
+            <text x="111" y="84" fill="#d97706" font-size="11" font-weight="700" text-anchor="middle">Acyl–Ser160</text>
+            <circle cx="242" cy="80" r="24" fill="#0ea5e9" /><text x="242" y="84" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">+ H₂O</text>
+            <text x="298" y="86" fill="#0ea5e9" font-size="18" font-weight="700">→</text>
+            <rect x="330" y="58" width="136" height="44" rx="8" fill="#0ea5e9" /><text x="398" y="84" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">MHET / BHET</text>
+            <rect x="482" y="58" width="132" height="44" rx="8" fill="#10b981" /><text x="548" y="84" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Ser160–OH ↻</text>
+            <text x="24" y="140" fill="var(--text-subtle)" font-size="10.5">${zh ? "催化中心完全再生進入下一輪水解，但累積的 BHET/MHET 需交由步驟 4 的 BHETase 解除抑制。" : "Catalytic triad regenerates cleanly; next, BHETase 1 clears accumulated BHET/MHET."}</text>
+          `);
+        }
         return svgWrap(`
           <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
-          <text x="24" y="30" fill="#10b981" font-size="12.5" font-weight="700">${s2 ? "Step 2: BHETase 1 converts BHET → MHET → TPA + Ethylene Glycol (EG)" : "Step 1: IsPETase attacks ester bonds of solid PET plastic → BHET + MHET"}</text>
-          <rect x="24" y="66" width="122" height="44" rx="8" fill="#475569" /><text x="85" y="92" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">PET Polymer</text>
-          <text x="196" y="84" fill="#10b981" font-size="10.5" font-weight="700" text-anchor="middle">IsPETase</text>
-          <text x="196" y="99" fill="#10b981" font-size="13" font-weight="700" text-anchor="middle">──→</text>
-          <rect x="246" y="66" width="126" height="44" rx="8" fill="${s2 ? "#94a3b8" : "#0ea5e9"}" /><text x="309" y="92" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">BHET / MHET</text>
-          <text x="422" y="84" fill="#10b981" font-size="10.5" font-weight="700" text-anchor="middle">BHETase 1</text>
-          <text x="422" y="99" fill="#10b981" font-size="13" font-weight="700" text-anchor="middle">──→</text>
-          <rect x="472" y="66" width="144" height="44" rx="8" fill="${s2 ? "#10b981" : "#94a3b8"}" /><text x="544" y="92" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">TPA + EG Monomers</text>
+          <text x="24" y="29" fill="#10b981" font-size="12" font-weight="700">${zh ? "Step 4：IsPETase + BHETase 1 雙酵素協同 → 完全單體化為 TPA + EG（解除抑制）" : "Step 4: IsPETase + BHETase 1 Synergy → Complete Monomerization (TPA + EG)"}</text>
+          <rect x="24" y="64" width="122" height="44" rx="8" fill="#475569" /><text x="85" y="90" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">PET Polymer</text>
+          <text x="196" y="80" fill="#10b981" font-size="10.5" font-weight="700" text-anchor="middle">IsPETase</text>
+          <text x="196" y="96" fill="#10b981" font-size="13" font-weight="700" text-anchor="middle">──→</text>
+          <rect x="246" y="64" width="126" height="44" rx="8" fill="#0ea5e9" /><text x="309" y="90" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">BHET / MHET</text>
+          <text x="422" y="80" fill="#10b981" font-size="10.5" font-weight="700" text-anchor="middle">BHETase 1</text>
+          <text x="422" y="96" fill="#10b981" font-size="13" font-weight="700" text-anchor="middle">──→</text>
+          <rect x="472" y="64" width="144" height="44" rx="8" fill="#10b981" /><text x="544" y="90" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">TPA + EG Monomers</text>
+          <text x="24" y="140" fill="var(--text-subtle)" font-size="10.5">${zh ? "產物 TPA 與 EG 可直接純化再聚合為新 PET，或接入微生物代謝路徑升級再造高值化學品。" : "TPA + EG monomers can be repolymerized into virgin PET or upcycled via microbial pathways."}</text>
         `);
       },
     },
@@ -738,40 +1168,200 @@
 
     // 5. CRISPR (3 sub-tabs)
     cas_nuclease: {
-      title_zh: "Cas9 雙股切割、Cas9n 單股切口與 Cas13a RNA 靶向原理",
-      title_en: "Cas9 DSB, Cas9n Nicking & Cas13a RNA Targeting",
-      text_zh: "hSpCas9 透過 RuvC 與 HNH 雙域於 5'-NGG PAM 上游產生雙股斷裂 (DSB)；突變單一催化域的 D10A/H840A 切口酶 (Nickase) 僅切單股大幅降低脫靶；hLwCas13a 則專一靶向 ssRNA 並啟動 SHERLOCK 旁系切割。",
-      text_en: "hSpCas9 induces blunt DSBs upstream of 5'-NGG PAMs; D10A/H840A nickases cut a single strand for safer paired-nicking; hLwCas13a cleaves target ssRNA and triggers SHERLOCK collateral cleavage.",
-      toggles: [{ zh: "SpCas9 (雙股斷裂 DSB)", en: "SpCas9 (DSB)" }, { zh: "Cas9n (單股切口 Nick)", en: "Cas9n (Single Nick)" }],
+      title_zh: "SpCas9 / Nickase / AcrIIA2 與 LwCas13a (SHERLOCK) 分子切割機轉",
+      title_en: "SpCas9, Nickase, AcrIIA2 Off-Switch & LwCas13a (SHERLOCK) Mechanisms",
+      text_zh: "hSpCas9 先掃描 5'-NGG-3' PAM 展開 R-loop，再以 RuvC 與 HNH 雙域產生雙股斷裂 (DSB)；突變單域的 D10A/H840A 切口酶大幅降低脫靶；AcrIIA2 模擬 dsDNA 封鎖 PAM 關閉活性；hLwCas13a 則專一辨識 ssRNA 並啟動 HEPN 附帶切割（Collateral Cleavage）放大診斷訊號！",
+      text_en: "hSpCas9 scans 5'-NGG-3' PAMs to form an R-loop and cleaves both strands via RuvC + HNH; D10A/H840A nickases cut a single strand; AcrIIA2 mimics dsDNA to plug the PAM cleft; hLwCas13a targets ssRNA and unleashes HEPN collateral cleavage for SHERLOCK diagnostics!",
+      toggles: [
+        { zh: "步驟 1：PAM 掃描與 R-loop", en: "1: PAM Scan & R-loop" },
+        { zh: "步驟 2：RuvC/HNH 切割 vs Nickase", en: "2: DSB vs. Nickase" },
+        { zh: "步驟 3：AcrIIA2 封鎖關閉", en: "3: AcrIIA2 Off-Switch" },
+        { zh: "步驟 4：Cas13a 附帶切割 (SHERLOCK)", en: "4: Cas13a SHERLOCK" },
+      ],
+      stepNotes: [
+        {
+          title_zh: "Step 1：SpCas9 辨識 5'-NGG-3' PAM 並展開目標 DNA 形成 R-loop",
+          title_en: "Step 1: SpCas9 Scans 5'-NGG-3' PAM & Unwinds Target DNA into R-loop",
+          desc_zh: "Cas9–sgRNA 複合體先以 PAM 交互作用域鎖定 5'-NGG-3'，隨即局部解旋雙股 DNA，由 20-nt sgRNA 種子區（Seed region）逐鹼基配對檢驗互補性，形成穩定的 RNA–DNA R-loop。",
+          desc_en: "The Cas9–sgRNA ribonucleoprotein locks onto 5'-NGG-3' PAM, locally unwinds the duplex, and zippers the 20-nt sgRNA spacer from the PAM-proximal seed region to form an R-loop.",
+        },
+        {
+          title_zh: "Step 2：RuvC + HNH 雙股切割 (DSB) vs. D10A / H840A 單股切口 (Nickase)",
+          title_en: "Step 2: RuvC + HNH Blunt DSB vs. D10A / H840A Single-Strand Nickase",
+          desc_zh: "野生型 SpCas9 的 HNH 域切目標股、RuvC 域切非目標股，於 PAM 上游 3 bp 產生平末端 DSB；突變 D10A（關 RuvC）或 H840A（關 HNH）則轉為單股切口酶，雙切口配對可降低 50–1,000× 脫靶！",
+          desc_en: "WT SpCas9 uses HNH (target strand) and RuvC (non-target strand) to create a blunt DSB 3 bp upstream of PAM. Mutating D10A or H840A produces a nickase for paired-nicking (50–1,000× fewer off-targets) or base/prime editing.",
+        },
+        {
+          title_zh: "Step 3：Anti-CRISPR (AcrIIA2) 模擬 dsDNA 封鎖 PAM 口袋",
+          title_en: "Step 3: Anti-CRISPR (AcrIIA2) DNA Mimicry Plugs PAM Pocket",
+          desc_zh: "噬菌體抑制蛋白 AcrIIA2 具備與雙股 DNA 相似的負電表面幾何結構，直接塞入 SpCas9 的 PAM 辨識裂縫，在完成編輯後立即關閉 Cas9 活性，大幅減少長期表達帶來的脫靶累積。",
+          desc_en: "Phage AcrIIA2 mimics dsDNA negative-charge geometry to plug SpCas9's PAM recognition cleft, halting editing on demand to prevent prolonged off-target accumulation.",
+        },
+        {
+          title_zh: "Step 4：LwCas13a (SHERLOCK) 靶向 ssRNA 與 HEPN 附帶切割訊號放大",
+          title_en: "Step 4: LwCas13a (SHERLOCK) Target ssRNA & HEPN Collateral Cleavage",
+          desc_zh: "LwCas13a 不切 DNA，而是以 crRNA 辨識特定病毒/病原體 ssRNA（不需 NGG PAM，僅偏好 3' 非 G PFS）。一旦結合目標 RNA，其雙 HEPN 催化域立刻構型活化，無差別瘋狂切碎周圍螢光淬滅 RNA 探針（FQ-Reporter），將極微量 RNA 放大為強烈螢光或側流試紙條訊號！",
+          desc_en: "LwCas13a recognizes target ssRNA via crRNA (no NGG PAM required). Target binding allosterically activates its dual HEPN nuclease domains to indiscriminately cleave nearby quenched fluorescent RNA reporters (collateral cleavage), amplifying attomolar RNA into bright SHERLOCK readouts!",
+        },
+      ],
+      tip_zh: "診斷與編輯選用：DNA 敲除/敲入選 hSpCas9；低脫靶或鹼基/引導編輯選 D10A/H840A Nickase；免 PCR 儀病原體 RNA 快篩（SHERLOCK）選 hLwCas13a。",
+      tip_en: "Selection Guide: Use hSpCas9 for DNA knockouts, D10A/H840A Nickase for low-off-target/base editing, and hLwCas13a for SHERLOCK RNA diagnostics.",
       renderSvg: (s, lang) => {
-        const nick = s === 1;
+        const zh = lang === "zh";
+        if (s === 0) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#0ea5e9" font-size="12" font-weight="700">${zh ? "Step 1：SpCas9–sgRNA 掃描 5'-NGG-3' PAM 並展開目標雙股形成 R-loop" : "Step 1: SpCas9–sgRNA Scans 5'-NGG-3' PAM & Unwinds Duplex into R-loop"}</text>
+            <line x1="40" y1="84" x2="180" y2="84" stroke="var(--svg-dna)" stroke-width="4" />
+            <line x1="40" y1="104" x2="180" y2="104" stroke="var(--svg-dna)" stroke-width="4" />
+            <path d="M 180 84 Q 280 46, 380 84" fill="none" stroke="var(--svg-dna)" stroke-width="4" />
+            <path d="M 180 104 Q 280 128, 380 104" fill="none" stroke="var(--svg-dna)" stroke-width="4" />
+            <path d="M 192 92 Q 280 112, 368 92" fill="none" stroke="#10b981" stroke-width="4" />
+            <text x="280" y="90" fill="#10b981" font-size="10.5" font-weight="700" text-anchor="middle">20-nt sgRNA (R-loop)</text>
+            <line x1="380" y1="84" x2="585" y2="84" stroke="var(--svg-dna)" stroke-width="4" />
+            <line x1="380" y1="104" x2="585" y2="104" stroke="var(--svg-dna)" stroke-width="4" />
+            <rect x="394" y="74" width="64" height="40" rx="6" fill="#f59e0b" opacity="0.28" stroke="#f59e0b" stroke-width="2" />
+            <text x="426" y="98" fill="#d97706" font-size="11" font-weight="700" text-anchor="middle">5'-NGG</text>
+            <text x="24" y="143" fill="var(--text-subtle)" font-size="10.5">${zh ? "PAM 辨識是啟動解旋的必要前提，無 5'-NGG 序列則 Cas9 不會停留切割。" : "PAM recognition licenses duplex unwinding; without 5'-NGG, Cas9 rapidly dissociates."}</text>
+          `);
+        }
+        if (s === 1) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#f59e0b" font-size="12" font-weight="700">${zh ? "Step 2：RuvC + HNH 雙股平切 (DSB) vs. D10A / H840A 單股切口 (Nickase)" : "Step 2: RuvC + HNH Blunt DSB vs. D10A / H840A Single-Strand Nickase"}</text>
+            <rect x="24" y="46" width="286" height="82" rx="10" fill="var(--surface-2)" stroke="var(--border)" />
+            <text x="167" y="65" fill="#ef4444" font-size="11" font-weight="700" text-anchor="middle">WT SpCas9 (RuvC + HNH → DSB)</text>
+            <line x1="42" y1="86" x2="152" y2="86" stroke="var(--svg-dna)" stroke-width="4" /><line x1="182" y1="86" x2="290" y2="86" stroke="var(--svg-dna)" stroke-width="4" />
+            <line x1="42" y1="106" x2="152" y2="106" stroke="var(--svg-dna)" stroke-width="4" /><line x1="182" y1="106" x2="290" y2="106" stroke="var(--svg-dna)" stroke-width="4" />
+            <text x="167" y="101" fill="#ef4444" font-size="18" text-anchor="middle">✂</text>
+            <rect x="330" y="46" width="286" height="82" rx="10" fill="var(--surface-2)" stroke="#10b981" />
+            <text x="473" y="65" fill="#10b981" font-size="11" font-weight="700" text-anchor="middle">Cas9n (D10A / H840A → Single Nick)</text>
+            <line x1="348" y1="86" x2="458" y2="86" stroke="var(--svg-dna)" stroke-width="4" /><line x1="488" y1="86" x2="596" y2="86" stroke="var(--svg-dna)" stroke-width="4" />
+            <line x1="348" y1="106" x2="596" y2="106" stroke="var(--svg-dna)" stroke-width="4" />
+            <text x="473" y="88" fill="#10b981" font-size="16" text-anchor="middle">✂</text>
+            <text x="473" y="121" fill="var(--text-subtle)" font-size="9.5" text-anchor="middle">${zh ? "雙切口配對降低 50–1000× 脫靶" : "Paired nicking cuts off-targets 50–1000×"}</text>
+          `);
+        }
+        if (s === 2) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#ef4444" font-size="12" font-weight="700">${zh ? "Step 3：AcrIIA2 模擬雙股 DNA 幾何與負電，直接塞入 SpCas9 PAM 口袋關閉活性" : "Step 3: AcrIIA2 Mimics dsDNA Shape & Charge to Plug SpCas9 PAM Cleft (OFF)"}</text>
+            <line x1="50" y1="118" x2="590" y2="118" stroke="var(--svg-dna)" stroke-width="5" />
+            <text x="320" y="138" fill="#10b981" font-size="11" font-weight="700" text-anchor="middle">✓ ${zh ? "宿主基因組受到保護，停止切割" : "Target DNA Protected — Editing Halted"}</text>
+            <rect x="210" y="42" width="160" height="50" rx="16" fill="#f59e0b" />
+            <text x="290" y="71" fill="#fff" font-size="12.5" font-weight="700" text-anchor="middle">SpCas9</text>
+            <rect x="330" y="62" width="112" height="32" rx="12" fill="#ef4444" stroke="#fff" stroke-width="2" />
+            <text x="386" y="82" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">AcrIIA2 (Plug)</text>
+          `);
+        }
         return svgWrap(`
           <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
-          <text x="24" y="30" fill="#f59e0b" font-size="12.5" font-weight="700">${nick ? "Cas9n (D10A or H840A): Single-Strand Nick → Low Off-Target / Prime Editing" : "Wild-Type SpCas9 (RuvC + HNH): Blunt Double-Strand Break at 5'-NGG PAM"}</text>
-          <line x1="60" y1="84" x2="305" y2="84" stroke="var(--svg-dna)" stroke-width="5" />
-          <line x1="335" y1="84" x2="580" y2="84" stroke="var(--svg-dna)" stroke-width="5" />
-          <line x1="60" y1="106" x2="${nick ? 580 : 305}" y2="106" stroke="var(--svg-dna)" stroke-width="5" />
-          ${!nick ? `<line x1="335" y1="106" x2="580" y2="106" stroke="var(--svg-dna)" stroke-width="5" />` : ""}
-          <rect x="370" y="74" width="54" height="42" rx="6" fill="#f59e0b" opacity="0.25" stroke="#f59e0b" />
-          <text x="397" y="99" fill="#d97706" font-size="11" font-weight="700" text-anchor="middle">NGG</text>
-          <text x="320" y="96" fill="#ef4444" font-size="20" text-anchor="middle">✂</text>
+          <text x="24" y="29" fill="#ec4899" font-size="12" font-weight="700">${zh ? "Step 4：LwCas13a (SHERLOCK) 辨識目標 ssRNA → 活化 HEPN 附帶切割螢光探針" : "Step 4: LwCas13a (SHERLOCK) Binds Target ssRNA → HEPN Collateral Cleavage"}</text>
+          <rect x="24" y="54" width="144" height="46" rx="10" fill="#ec4899" opacity="0.2" stroke="#ec4899" stroke-width="2" />
+          <text x="96" y="75" fill="#db2777" font-size="11" font-weight="700" text-anchor="middle">Target ssRNA</text>
+          <text x="96" y="92" fill="var(--text-subtle)" font-size="9.5" text-anchor="middle">${zh ? "+ crRNA 專一配對" : "+ crRNA match"}</text>
+          <text x="192" y="82" fill="#ec4899" font-size="18" font-weight="700">→</text>
+          <rect x="218" y="48" width="142" height="58" rx="16" fill="#ec4899" />
+          <text x="289" y="74" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">LwCas13a</text>
+          <text x="289" y="92" fill="#fce7f3" font-size="9.5" font-weight="700" text-anchor="middle">HEPN Domains ON!</text>
+          <text x="386" y="82" fill="#ec4899" font-size="18" font-weight="700">✂→</text>
+          <rect x="424" y="52" width="188" height="50" rx="10" fill="#10b981" opacity="0.2" stroke="#10b981" stroke-width="2" />
+          <text x="518" y="74" fill="#059669" font-size="11" font-weight="700" text-anchor="middle">✨ F–RNA–Q → F✨ + Q</text>
+          <text x="518" y="92" fill="var(--text-subtle)" font-size="9.5" text-anchor="middle">${zh ? "切碎旁觀探針・超靈敏螢光放大" : "Collateral cleavage amplifies signal"}</text>
+          <text x="24" y="140" fill="var(--text-subtle)" font-size="10.5">${zh ? "搭配 RPA/LAMP 等溫擴增，可於室溫在紙片上偵測飛莫耳 (aM) 級病毒 RNA。" : "Paired with RPA/LAMP, detects attomolar viral RNA on paper strips at room temperature."}</text>
         `);
       },
     },
     cas_dead_be: {
-      title_zh: "dCas (CRISPRi/a) 與 ABE8e 腺嘌呤鹼基編輯原理",
-      title_en: "dCas9 (CRISPRi/a) & ABE8e Adenine Base Editing",
-      text_zh: "去活化 dCas9 保留精準結合能力，可作為可程式化轉錄路障 (CRISPRi)；ABE8e 則將 TadA-8e 腺嘌呤去胺酶融合於 Cas9n，不需造成雙股斷裂即可直接將 A·T 鹼基對精準改寫為 G·C！",
-      text_en: "Catalytically dead dCas9 acts as a programmable transcriptional roadblock (CRISPRi), while ABE8e fuses TadA-8e deaminase to Cas9n for DSB-free A·T → G·C single-base conversion.",
-      toggles: [{ zh: "ABE8e (A·T → G·C 鹼基編輯)", en: "ABE8e Base Editing" }, { zh: "dCas9 (CRISPRi 轉錄阻斷)", en: "dCas9 CRISPRi Block" }],
+      title_zh: "ABE8e 不斷鏈 A·T → G·C 單鹼基編輯與 dCas9 (CRISPRi) 原理",
+      title_en: "ABE8e DSB-Free A·T → G·C Base Editing & dCas9 (CRISPRi) Principle",
+      text_zh: "傳統 Cas9 雙股斷裂常引發不可控插入/缺失 (Indels) 與染色體重排。ABE8e 將高演化腺嘌呤去胺酶 TadA-8e (V106W) 融合於 Cas9n (D10A)，在「不切斷雙股 DNA」的前提下精準將編輯窗內的 A·T 改寫為 G·C；去活化 dCas9 則保留定位能力，作為可逆轉錄路障 (CRISPRi)。",
+      text_en: "Classic Cas9 DSBs trigger stochastic indels. ABE8e fuses evolved TadA-8e (V106W) adenine deaminase to Cas9n (D10A) to rewrite A·T → G·C cleanly without DSBs, while dead dCas9 serves as a reversible CRISPRi transcriptional roadblock.",
+      toggles: [
+        { zh: "ABE Step 1：R-loop 暴露單股窗", en: "ABE 1: R-loop Window" },
+        { zh: "ABE Step 2：TadA-8e 去胺 A → I", en: "ABE 2: A → Inosine" },
+        { zh: "ABE Step 3：切口引導修復為 G·C", en: "ABE 3: Nick → G·C" },
+        { zh: "dCas9：CRISPRi 轉錄路障", en: "dCas9: CRISPRi Block" },
+      ],
+      stepNotes: [
+        {
+          title_zh: "ABE8e Step 1：Cas9n (D10A) 展開 R-loop，暴露非目標股第 4–8 nt 單股編輯窗",
+          title_en: "ABE8e Step 1: Cas9n (D10A) Unwinds R-loop, Exposing Positions 4–8 ssDNA",
+          desc_zh: "sgRNA 與目標股配對後，非目標股第 4–8 位鹼基（距 PAM 遠端算起）形成單股 DNA 氣泡，剛好伸入融合在 N 端的 TadA-8e 催化口袋。",
+          desc_en: "sgRNA pairing displaces the non-target strand into a single-stranded bubble; positions 4–8 (counting from the PAM-distal 5' end) become accessible to the tethered TadA-8e deaminase.",
+        },
+        {
+          title_zh: "ABE8e Step 2：TadA-8e (V106W) 將腺嘌呤 (A) 去胺為肌苷 (Inosine ≈ G)",
+          title_en: "ABE8e Step 2: TadA-8e (V106W) Deaminates Adenine (A) to Inosine (I ≈ G)",
+          desc_zh: "TadA-8e 移去腺嘌呤的胺基生成肌苷 (I)，細胞 DNA 聚合酶在複製與修復時會將肌苷判讀為鳥嘌呤 (G)！V106W 突變大幅降低了對細胞內 RNA 的脫靶去胺副作用。",
+          desc_en: "TadA-8e hydrolytically deaminates A into inosine (I), which cellular polymerases read as guanine (G). The V106W mutation dramatically suppresses off-target RNA deamination.",
+        },
+        {
+          title_zh: "ABE8e Step 3：Cas9n (D10A) 於對向股製造單股切口，引導錯配修復固定為 G·C",
+          title_en: "ABE8e Step 3: Cas9n (D10A) Nicks Opposite Strand to Lock In G·C Pair",
+          desc_zh: "此時形成 I·T 錯配；Cas9n (D10A) 刻意在未編輯的 T 股切開一個單股切口（Nick），誘騙細胞錯配修復系統以含 I 的股為模板重新合成，最終無痕固定為穩定的 G·C 鹼基對（全程無 DSB）！",
+          desc_en: "Cas9n (D10A) nicks the unedited T-containing strand, biasing cellular mismatch repair to use the I-containing strand as template—permanently locking in a G·C base pair with zero DSBs!",
+        },
+        {
+          title_zh: "dCas9 (D10A + H840A) CRISPRi：不切 DNA 的可逆轉錄抑制",
+          title_en: "dCas9 (D10A + H840A) CRISPRi: Reversible Transcriptional Roadblock",
+          desc_zh: "同時去活化 RuvC 與 HNH 的 dCas9 緊密結合於啟動子或基因前端非模板股，物理阻擋 RNA 聚合酶前進，可同時抑制多個基因且完全可逆。",
+          desc_en: "Catalytically dead dCas9 binds tightly to a promoter or 5' coding strand, sterically blocking RNAP elongation for multiplexed, reversible gene knockdown.",
+        },
+      ],
+      tip_zh: "設計注意：ABE8e 編輯窗約在 protospacer 第 4–8 nt，若窗口內有多個 A 可能產生「旁觀者編輯 (Bystander Editing)」，挑選 sgRNA 時請優先讓目標 A 獨佔第 5–7 位。",
+      tip_en: "Design Note: ABE8e's activity window spans positions 4–8; to minimize bystander A edits, position your target A ideally at position 5–7 without adjacent A's.",
       renderSvg: (s, lang) => {
-        const i = s === 1;
+        const zh = lang === "zh";
+        if (s === 0) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#8b5cf6" font-size="12" font-weight="700">${zh ? "ABE8e Step 1：R-loop 展開，非目標股第 4–8 nt 單股腺嘌呤 (A) 暴露" : "ABE8e Step 1: R-loop Unwinds, Exposing Non-Target ssDNA Window (nt 4–8)"}</text>
+            <line x1="40" y1="90" x2="180" y2="90" stroke="var(--svg-dna)" stroke-width="4" />
+            <path d="M 180 90 Q 300 44, 420 90" fill="none" stroke="#8b5cf6" stroke-width="4" />
+            <circle cx="295" cy="65" r="14" fill="#ef4444" /><text x="295" y="69" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">A</text>
+            <text x="295" y="44" fill="#8b5cf6" font-size="10" font-weight="700" text-anchor="middle">Editing Window (nt 4–8)</text>
+            <line x1="40" y1="112" x2="585" y2="112" stroke="var(--svg-dna)" stroke-width="4" />
+            <line x1="420" y1="90" x2="585" y2="90" stroke="var(--svg-dna)" stroke-width="4" />
+            <text x="295" y="132" fill="var(--text-subtle)" font-size="11" font-weight="700" text-anchor="middle">T (Target strand paired with sgRNA)</text>
+          `);
+        }
+        if (s === 1) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#ec4899" font-size="12" font-weight="700">${zh ? "ABE8e Step 2：TadA-8e (V106W) 去胺反應 — 腺嘌呤 (A) → 肌苷 (I ≈ G)" : "ABE8e Step 2: TadA-8e (V106W) Deaminates Adenine (A) → Inosine (I ≈ G)"}</text>
+            <circle cx="135" cy="84" r="26" fill="#ef4444" /><text x="135" y="89" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">A</text>
+            <text x="225" y="76" fill="#ec4899" font-size="11" font-weight="700" text-anchor="middle">TadA-8e (V106W)</text>
+            <text x="225" y="94" fill="#ec4899" font-size="16" font-weight="700" text-anchor="middle">──(−NH₃)──→</text>
+            <circle cx="320" cy="84" r="26" fill="#8b5cf6" /><text x="320" y="89" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">I</text>
+            <text x="468" y="78" fill="#8b5cf6" font-size="12" font-weight="700" text-anchor="middle">${zh ? "細胞聚合酶將 I 讀作 G！" : "Polymerases Read I as G!"}</text>
+            <text x="468" y="98" fill="var(--text-subtle)" font-size="10.5" text-anchor="middle">${zh ? "V106W 突變大幅降低 RNA 脫靶" : "V106W minimizes RNA off-targets"}</text>
+            <text x="24" y="140" fill="var(--text-subtle)" font-size="10.5">${zh ? "全程不切斷雙股 DNA，避免 NHEJ 隨機插入或缺失突變。" : "Zero double-strand breaks—avoids stochastic NHEJ indels and translocations."}</text>
+          `);
+        }
+        if (s === 2) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#10b981" font-size="12" font-weight="700">${zh ? "ABE8e Step 3：Cas9n (D10A) 切口對向 T 股 → 細胞錯配修復永久寫入 G·C" : "ABE8e Step 3: Cas9n (D10A) Nicks T Strand → Mismatch Repair Locks In G·C"}</text>
+            <rect x="44" y="54" width="150" height="54" rx="10" fill="var(--surface-2)" stroke="#8b5cf6" stroke-width="2" />
+            <text x="119" y="77" fill="#8b5cf6" font-size="13" font-weight="700" text-anchor="middle">5'— I —3'</text>
+            <text x="119" y="97" fill="#ef4444" font-size="12" font-weight="700" text-anchor="middle">3'— ✂ T —5' (Nick)</text>
+            <text x="255" y="76" fill="#10b981" font-size="10.5" font-weight="700" text-anchor="middle">${zh ? "DNA 修復 / 複製" : "MMR / Replication"}</text>
+            <text x="255" y="94" fill="#10b981" font-size="16" font-weight="700" text-anchor="middle">─────→</text>
+            <rect x="330" y="54" width="265" height="54" rx="10" fill="#10b981" />
+            <text x="462" y="78" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">5'— G —3'  /  3'— C —5'</text>
+            <text x="462" y="98" fill="#d1fae5" font-size="10.5" text-anchor="middle">✓ ${zh ? "A·T → G·C 精準轉換完成（無 Indels）" : "Clean A·T → G·C Conversion (No Indels)"}</text>
+          `);
+        }
         return svgWrap(`
           <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
-          <text x="24" y="30" fill="#8b5cf6" font-size="12.5" font-weight="700">${i ? "dhSpCas9 + sgRNA binds promoter/CDS → Sterically blocks RNAP (CRISPRi)" : "ABE8e (TadA-8e V106W + Cas9n): Deaminates A → Inosine → Read as G (No DSB!)"}</text>
+          <text x="24" y="29" fill="#8b5cf6" font-size="12" font-weight="700">${zh ? "dCas9 (D10A + H840A) CRISPRi：無切割活性，純物理阻擋 RNAP 轉錄" : "dCas9 (D10A + H840A) CRISPRi: Steric Transcriptional Roadblock"}</text>
           <line x1="50" y1="104" x2="590" y2="104" stroke="var(--svg-dna)" stroke-width="5" />
-          <rect x="230" y="64" width="160" height="52" rx="16" fill="#8b5cf6" opacity="0.25" stroke="#8b5cf6" stroke-width="2.5" />
-          <text x="310" y="94" fill="#7c3aed" font-size="12" font-weight="700" text-anchor="middle">${i ? "dCas9 Roadblock" : "ABE8e: A → I → G"}</text>
+          <ellipse cx="145" cy="84" rx="34" ry="15" fill="#0ea5e9" /><text x="145" y="88" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">RNAP →</text>
+          <text x="206" y="88" fill="#ef4444" font-size="16" font-weight="700">✕</text>
+          <rect x="234" y="64" width="166" height="52" rx="16" fill="#8b5cf6" opacity="0.25" stroke="#8b5cf6" stroke-width="2.5" />
+          <text x="317" y="94" fill="#7c3aed" font-size="12" font-weight="700" text-anchor="middle">dCas9 Roadblock</text>
+          <rect x="430" y="90" width="140" height="28" rx="6" fill="#64748b" /><text x="500" y="108" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Target Gene (OFF)</text>
         `);
       },
     },
@@ -944,12 +1534,49 @@
       `),
     },
     comp_cellfree_mam: {
-      title_zh: "無細胞 (Nucleus bNext) 與哺乳類 (Asimov L1) 完整轉錄單元",
-      title_en: "Cell-Free (Nucleus bNext) & Mammalian (Asimov L1) TUs",
-      text_zh: "Nucleus bNext 完整轉錄單元可直接投入 TX-TL 無細胞反應於數小時內測得結果；Asimov L1 陽性對照則已組裝完整真核啟動子、5'UTR、螢光 CDS 與 polyA，可直接轉染 HEK293/CHO 細胞。",
-      text_en: "Nucleus bNext TUs run directly in TX-TL cell-free extracts within hours; Asimov L1 controls are complete mammalian TUs ready for HEK293/CHO transfection.",
-      toggles: [{ zh: "完整 TU 示意", en: "Complete TU View" }],
-      renderSvg: (s, lang) => buildCloningSVG("mammalian_asimov", 0, lang),
+      title_zh: "Nucleus bNext 無細胞雙操作子 AND 閘與 Asimov L1 哺乳類轉錄單元",
+      title_en: "Nucleus bNext Dual-Operator AND Gate & Asimov L1 Mammalian TUs",
+      text_zh: "Nucleus bNext 無細胞 (TX-TL) 完整轉錄單元可於數小時內測得表現，其雙操作子啟動子（pT7-lacO-tetO vs. pT7-tetO-lacO）更展示「操作子空間排列順序」對基礎滲漏與協同抑制的關鍵影響；Asimov L1 則為可直接轉染 HEK293/CHO 的真核完整轉錄單元。",
+      text_en: "Nucleus bNext cell-free (TX-TL) TUs yield results in hours, featuring dual-operator AND gates (pT7-lacO-tetO vs. pT7-tetO-lacO) that reveal how operator ordering governs basal leakiness; Asimov L1 constructs are transfection-ready mammalian TUs.",
+      toggles: [
+        { zh: "Nucleus bNext：雙操作子 AND 閘順序效應", en: "Nucleus bNext: Dual-Operator AND Gate" },
+        { zh: "Asimov L1：真核完整轉錄單元", en: "Asimov L1: Mammalian TU" },
+      ],
+      stepNotes: [
+        {
+          title_zh: "pT7-lacO-tetO vs. pT7-tetO-lacO：唯有 IPTG + aTc 同時存在才開啟（AND 閘）",
+          title_en: "pT7-lacO-tetO vs. pT7-tetO-lacO: Dual-Input AND Logic & Operator Order",
+          desc_zh: "在強 T7 啟動子下游串聯 lacO 與 tetO 兩個操作子，唯有同時加入 IPTG（解除 LacI）與 aTc（解除 TetR）才能完全開啟轉錄。值得注意的是，最靠近 T7 起始位點 (+1) 的操作子對阻擋高速 T7 RNAP 的「空間位阻效果」最強，因此 pT7-lacO-tetO 與 pT7-tetO-lacO 的基礎滲漏量與折數差異顯著，適合直接在無細胞系統做定量比較！",
+          desc_en: "Placing lacO and tetO downstream of T7 creates an AND gate requiring BOTH IPTG and aTc. Because the operator closest to the +1 transcription start site sterically blocks fast T7 RNAP most effectively, pT7-lacO-tetO and pT7-tetO-lacO show distinct basal leakiness and fold-change profiles in TX-TL!",
+        },
+        {
+          title_zh: "Asimov L1 哺乳類陽性對照轉錄單元（HEK293 / CHO 直接轉染）",
+          title_en: "Asimov L1 Transfection-Ready Mammalian Positive Controls",
+          desc_zh: "已依哺乳類專屬語法（GCTT–TACA）組裝好強啟動子 (EF1α/hPGK/CMV)、5' UTR、Kozak-螢光蛋白、3' UTR 與 bGH/SV40 polyA，可直接作為轉染效率校正與多基因 L2 組裝基準。",
+          desc_en: "Pre-assembled with mammalian promoter, 5' UTR, Kozak-FP, 3' UTR, and polyA—ready for immediate HEK293/CHO transfection controls.",
+        },
+      ],
+      tip_zh: "無細胞實戰：TX-TL 反應不需養菌轉形，加入線性 PCR 或質體 DNA 在 29–37°C 下 2–4 小時即可完成多組操作子排列與 RBS 強度快速篩選。",
+      tip_en: "Cell-Free Tip: TX-TL needs no transformation—screen multiple operator orders and RBS variants directly from plasmid or linear PCR DNA in 2–4 hours.",
+      renderSvg: (s, lang) => {
+        const zh = lang === "zh";
+        if (s === 0) {
+          return svgWrap(`
+            <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--svg-bg)" stroke="var(--border)" />
+            <text x="24" y="29" fill="#0ea5e9" font-size="12" font-weight="700">${zh ? "Nucleus bNext 無細胞 AND 閘：比較 pT7-lacO-tetO 與 pT7-tetO-lacO 操作子位置效應" : "Nucleus bNext Cell-Free AND Gate: Operator Order (pT7-lacO-tetO vs. pT7-tetO-lacO)"}</text>
+            <rect x="34" y="64" width="76" height="36" rx="6" fill="#0ea5e9" /><text x="72" y="86" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">pT7 (+1)</text>
+            <rect x="122" y="64" width="84" height="36" rx="6" fill="#3b82f6" /><text x="164" y="86" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">lacO (LacI)</text>
+            <rect x="216" y="64" width="84" height="36" rx="6" fill="#8b5cf6" /><text x="258" y="86" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">tetO (TetR)</text>
+            <rect x="312" y="64" width="136" height="36" rx="6" fill="#10b981" /><text x="380" y="86" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Reporter CDS</text>
+            <rect x="466" y="50" width="146" height="64" rx="10" fill="var(--surface-2)" stroke="#10b981" />
+            <text x="539" y="70" fill="#059669" font-size="11" font-weight="700" text-anchor="middle">AND Gate Truth</text>
+            <text x="539" y="88" fill="var(--text)" font-size="10" text-anchor="middle">IPTG=1 &amp; aTc=1 → ON</text>
+            <text x="539" y="104" fill="var(--text-subtle)" font-size="9.5" text-anchor="middle">${zh ? "其餘皆抑制 (OFF)" : "Otherwise OFF"}</text>
+            <text x="24" y="138" fill="var(--text-subtle)" font-size="10.5">${zh ? "緊鄰 +1 的第一位操作子對高速 T7 RNAP 阻斷力最強，對調順序可量化評估滲漏差異。" : "The +1-proximal operator blocks fast T7 RNAP most strongly—swapping order tunes basal leakiness."}</text>
+          `);
+        }
+        return buildCloningSVG("mammalian_asimov", 0, lang);
+      },
     },
     comp_biobrick: {
       title_zh: "經典 BioBrick RFC 10 複合表現裝置",
@@ -990,6 +1617,87 @@
   window.IGEM_SPOTLIGHTS = SPOTLIGHTS;
 
   // Interactive Circular Plasmid Map SVG generator for Plasmid Vectors (Requirement #3!)
+  const BACKBONE_CATALOG = {
+    "BBa_J435500": {
+      short: "pOpen_v3 (BBa_J435500)",
+      zh: "FreeGenes 開源高拷貝載體 (AmpR, ColE1/pMB1, 2,001 bp)",
+      en: "FreeGenes open-source high-copy vector (AmpR, ColE1/pMB1, 2,001 bp)",
+      ori: "ColE1 / pMB1 (High)",
+      res: "Ampicillin (AmpR)",
+    },
+    "pOpen_build": {
+      short: "pOpen_v3 (pOpen_build)",
+      zh: "FreeGenes 開源高拷貝組裝載體 (AmpR, pMB1/ColE1, ~2.0 kb)",
+      en: "FreeGenes open-source high-copy build vector (AmpR, pMB1/ColE1, ~2.0 kb)",
+      ori: "pMB1 / ColE1 (High)",
+      res: "Ampicillin (AmpR)",
+    },
+    "pOpen": {
+      short: "pOpen (FreeGenes)",
+      zh: "FreeGenes 開源高拷貝載體 (AmpR, pMB1/ColE1, ~2.0 kb)",
+      en: "FreeGenes open-source high-copy vector (AmpR, pMB1/ColE1, ~2.0 kb)",
+      ori: "pMB1 / ColE1 (High)",
+      res: "Ampicillin (AmpR)",
+    },
+    "pET-28a(+)": {
+      short: "pET-28a(+)",
+      zh: "Novagen T7-lacO 原核表現載體 (KanR, pBR322, 5,369 bp)",
+      en: "Novagen T7-lacO expression vector (KanR, pBR322, 5,369 bp)",
+      ori: "pBR322 / f1 ori",
+      res: "Kanamycin (KanR)",
+    },
+    "BBa_J433100": {
+      short: "Asimov Base (BBa_J433100)",
+      zh: "Asimov 哺乳類標準骨架 (KanR, ColE1, 1,755 bp)",
+      en: "Asimov mammalian base backbone (KanR, ColE1, 1,755 bp)",
+      ori: "ColE1 (High)",
+      res: "Kanamycin (KanR)",
+    },
+  };
+
+  function resolveBackboneInfo(rawBb, p) {
+    const bb = String(rawBb || "").trim();
+    const cleanBb = bb.replace(/\[\+\]/g, "").trim();
+    for (const [k, info] of Object.entries(BACKBONE_CATALOG)) {
+      if (cleanBb === k || bb.includes(k)) return info;
+    }
+    if (/^pSB1C[35]/i.test(cleanBb)) {
+      const isTypeIIS = /C5/i.test(cleanBb) || /SA|SB|SC|SD|C$/i.test(cleanBb);
+      return {
+        short: cleanBb,
+        zh: isTypeIIS ? "iGEM 標準 Type IIS 運送/儲存骨架 (CmR, pMB1 高拷貝, ~2.1 kb)" : "iGEM 經典 BioBrick RFC 10 標準骨架 (CmR, pMB1 高拷貝, ~2.1 kb)",
+        en: isTypeIIS ? "iGEM standard Type IIS shipping backbone (CmR, pMB1 high-copy, ~2.1 kb)" : "Classic iGEM BioBrick RFC 10 backbone (CmR, pMB1 high-copy, ~2.1 kb)",
+        ori: "pMB1 / pUC (High)",
+        res: "Chloramphenicol (CmR)",
+      };
+    }
+    if (/^pSTK/i.test(cleanBb)) {
+      return {
+        short: cleanBb,
+        zh: "SubtiToolKit EcoFlex 枯草桿菌模組骨架 (ColE1 高拷貝)",
+        en: "SubtiToolKit EcoFlex B. subtilis modular backbone (ColE1 high-copy)",
+        ori: "ColE1 (High)",
+        res: p.resistance || "Chloramphenicol",
+      };
+    }
+    if (/^BBa_J433/i.test(cleanBb)) {
+      return {
+        short: `Asimov (${cleanBb})`,
+        zh: "Asimov 哺乳動物模組化選殖骨架 (ColE1)",
+        en: "Asimov mammalian modular cloning backbone (ColE1)",
+        ori: "ColE1 (High)",
+        res: p.resistance || "Kanamycin / Ampicillin",
+      };
+    }
+    return {
+      short: cleanBb || (p.name || "").slice(0, 20),
+      zh: cleanBb ? `標準承載質體骨架 (${cleanBb})` : "標準環狀質體骨架",
+      en: cleanBb ? `Carrier plasmid backbone (${cleanBb})` : "Circular plasmid backbone",
+      ori: p.origin || "ColE1 / pMB1",
+      res: p.resistance || "AntibioticR",
+    };
+  }
+
   window.RENDER_PLASMID_MAP = function (p, lang) {
     const zh = lang === "zh";
     const cx = 210, cy = 128, r = 76;
@@ -1004,17 +1712,35 @@
       return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rad} ${rad} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
     };
 
-    const dropout = p.dropout || "MCS / Cloning Site";
-    const dropCol = dropout.includes("GFP") ? "#10b981" : (dropout.includes("LacZ") ? "#3b82f6" : (dropout.includes("RFP") ? "#ef4444" : "#8b5cf6"));
-    const oriLabel = p.origin || (p.backbone && p.backbone.includes("pSB1") ? "pMB1 (High)" : "OriV");
-    const resLabel = p.resistance || "AntibioticR";
-    const enz = p.asmSite || p.cutEnzyme || "BsaI";
-    const fs5 = p.asm5 || p.oh5 || "5' FS";
-    const fs3 = p.asm3 || p.oh3 || "3' FS";
-    const sizeText = p.seqLen ? `${p.seqLen} bp` : (p.copyNumber || "Circular");
+    const isInsertMode = !p.isVector && Boolean(p.backbone);
+    const bbInfo = resolveBackboneInfo(p.backbone, p);
+
+    let topLabel, topCol;
+    if (isInsertMode) {
+      topLabel = `${zh ? "嵌入元件" : "Insert"}: ${p.name.length > 24 ? p.name.slice(0, 23) + "…" : p.name}`;
+      const catColors = { regulatory: "#16a34a", reporters: "#0ea5e9", enzymes: "#7c3aed", inducible: "#f59e0b", qs: "#0d9488", crispr: "#dc2626", composite: "#6366f1", cloning: "#4f46e5" };
+      topCol = p.swatch || catColors[p.category] || "#6366f1";
+    } else {
+      topLabel = p.dropout || "MCS / Cloning Site";
+      topCol = topLabel.includes("GFP") ? "#10b981" : (topLabel.includes("LacZ") ? "#3b82f6" : (topLabel.includes("RFP") ? "#ef4444" : "#8b5cf6"));
+    }
+
+    const rawOri = p.origin && !/^OriginOfRepl/i.test(p.origin) ? p.origin : bbInfo.ori;
+    const oriLabel = rawOri || "OriV";
+    const resLabel = p.resistance || bbInfo.res || "AntibioticR";
+    const enz = (isInsertMode ? (p.flankSite || p.cutEnzyme) : (p.asmSite || p.cutEnzyme)) || "BsaI";
+    const fs5 = (isInsertMode ? (p.flank5 || p.oh5) : (p.asm5 || p.oh5)) || "5' FS";
+    const fs3 = (isInsertMode ? (p.flank3 || p.oh3) : (p.asm3 || p.oh3)) || "3' FS";
+    const partLenStr = p.partLen ? `${p.partLenEst ? "~" : ""}${p.partLen} bp` : "";
+    const fullLenStr = p.seqLen && String(p.seqLen) !== String(p.partLen) ? `${p.seqLen} bp` : "";
+    const sizeText = isInsertMode
+      ? (partLenStr && fullLenStr ? `Insert ${partLenStr} · ${zh ? "全長" : "Total"} ${fullLenStr}` : (partLenStr ? `Insert ${partLenStr}` : (p.seqLen ? `${p.seqLen} bp` : "Circular")))
+      : (p.seqLen ? `${p.seqLen} bp` : (p.copyNumber && !/^CopyNu/i.test(p.copyNumber) ? p.copyNumber : "Circular"));
+    const centerTitle = isInsertMode ? bbInfo.short : p.name;
 
     const [sx5, sy5] = polar(312, r + 14);
     const [sx3, sy3] = polar(48, r + 14);
+    const [ax, ay] = polar(42, r);
 
     return `
       <div class="plasmid-map-box">
@@ -1023,34 +1749,38 @@
           <!-- Backbone Circle -->
           <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--svg-dna)" stroke-width="5" opacity="0.45" />
 
-          <!-- Dropout / Cloning Cassette (top arc: 318° to 42°) -->
-          <path d="${arcPath(318, 42, r)}" fill="none" stroke="${dropCol}" stroke-width="13" stroke-linecap="round" />
-          <text x="${cx}" y="28" fill="${dropCol}" font-size="11.5" font-weight="700" text-anchor="middle">${dropout}</text>
+          <!-- Insert / Dropout Cassette (top arc: 318° to 42°) -->
+          <path d="${arcPath(318, 42, r)}" fill="none" stroke="${topCol}" stroke-width="13" stroke-linecap="round" />
+          ${isInsertMode ? `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="4" fill="#ffffff" stroke="${topCol}" stroke-width="2" />` : ""}
+          <text x="${cx}" y="28" fill="${topCol}" font-size="11.2" font-weight="700" text-anchor="middle">${escSbol(topLabel)}</text>
 
           <!-- 5' and 3' Type IIS / Cloning Cut Sites -->
           <circle cx="${polar(314)[0].toFixed(1)}" cy="${polar(314)[1].toFixed(1)}" r="4.5" fill="#f59e0b" />
-          <text x="${(sx5 - 6).toFixed(1)}" y="${sy5.toFixed(1)}" fill="#d97706" font-size="10" font-weight="700" text-anchor="end">✂ ${enz} (${fs5})</text>
+          <text x="${(sx5 - 6).toFixed(1)}" y="${sy5.toFixed(1)}" fill="#d97706" font-size="9.8" font-weight="700" text-anchor="end">✂ ${escSbol(enz.slice(0, 14))} (${escSbol(fs5)})</text>
           <circle cx="${polar(46)[0].toFixed(1)}" cy="${polar(46)[1].toFixed(1)}" r="4.5" fill="#f59e0b" />
-          <text x="${(sx3 + 6).toFixed(1)}" y="${sy3.toFixed(1)}" fill="#d97706" font-size="10" font-weight="700" text-anchor="start">✂ ${enz} (${fs3})</text>
+          <text x="${(sx3 + 6).toFixed(1)}" y="${sy3.toFixed(1)}" fill="#d97706" font-size="9.8" font-weight="700" text-anchor="start">✂ ${escSbol(enz.slice(0, 14))} (${escSbol(fs3)})</text>
 
           <!-- Resistance Marker (right-bottom arc: 102° to 165°) -->
           <path d="${arcPath(102, 165, r)}" fill="none" stroke="#ec4899" stroke-width="12" stroke-linecap="round" />
-          <text x="320" y="232" fill="#ec4899" font-size="10.5" font-weight="700" text-anchor="middle">${resLabel.slice(0, 22)}</text>
+          <text x="320" y="232" fill="#ec4899" font-size="10.5" font-weight="700" text-anchor="middle">${escSbol(resLabel.slice(0, 22))}</text>
 
           <!-- Replication Origin (left-bottom arc: 198° to 260°) -->
           <path d="${arcPath(198, 260, r)}" fill="none" stroke="#0ea5e9" stroke-width="12" stroke-linecap="round" />
-          <text x="102" y="232" fill="#0ea5e9" font-size="10.5" font-weight="700" text-anchor="middle">${oriLabel.slice(0, 22)}</text>
+          <text x="102" y="232" fill="#0ea5e9" font-size="10.5" font-weight="700" text-anchor="middle">${escSbol(oriLabel.slice(0, 22))}</text>
 
           <!-- Center Title -->
-          <text x="${cx}" y="${cy - 6}" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">${p.name.slice(0, 20)}</text>
-          <text x="${cx}" y="${cy + 12}" fill="var(--text-subtle)" font-size="11" text-anchor="middle">${sizeText}</text>
-          <text x="${cx}" y="${cy + 28}" fill="var(--primary)" font-size="10" font-weight="600" text-anchor="middle">${p.id}</text>
+          <text x="${cx}" y="${cy - 8}" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">${escSbol(centerTitle.slice(0, 23))}</text>
+          <text x="${cx}" y="${cy + 10}" fill="var(--text-subtle)" font-size="11" text-anchor="middle">${escSbol(sizeText)}</text>
+          <text x="${cx}" y="${cy + 26}" fill="var(--primary)" font-size="10" font-weight="600" text-anchor="middle">${escSbol(p.id)}</text>
         </svg>
         <div class="plasmid-map-legend">
-          <div><span class="pm-dot" style="background:${dropCol}"></span><strong>${zh ? "選殖/篩選區" : "Cloning/Dropout"}:</strong> ${dropout}</div>
-          <div><span class="pm-dot" style="background:#f59e0b"></span><strong>${zh ? "限制酶與黏性末端" : "Cut Enzyme & Overhangs"}:</strong> ${enz} (5' <code>${fs5}</code> ··· 3' <code>${fs3}</code>)</div>
-          <div><span class="pm-dot" style="background:#ec4899"></span><strong>${zh ? "抗藥性篩選" : "Resistance"}:</strong> ${resLabel}</div>
-          <div><span class="pm-dot" style="background:#0ea5e9"></span><strong>${zh ? "複製起點 / 拷貝數" : "Origin / Copy #"}:</strong> ${oriLabel} ${p.copyNumber ? `(${p.copyNumber})` : ""}</div>
+          ${isInsertMode
+            ? `<div><span class="pm-dot" style="background:${topCol}"></span><strong>${zh ? "嵌入元件 (Insert)" : "Cloned Insert"}:</strong> ${escSbol(p.name)} ${partLenStr ? `<strong>(${escSbol(partLenStr)})</strong>` : ""} ${p.role ? `· ${escSbol(p.role)}` : ""}</div>
+               <div><span class="pm-dot" style="background:#64748b"></span><strong>${zh ? "承載骨架 (Backbone)" : "Plasmid Backbone"}:</strong> <code>${escSbol(bbInfo.short)}</code> — ${escSbol(zh ? bbInfo.zh : bbInfo.en)}</div>`
+            : `<div><span class="pm-dot" style="background:${topCol}"></span><strong>${zh ? "選殖/篩選區" : "Cloning/Dropout"}:</strong> ${escSbol(topLabel)}</div>`}
+          <div><span class="pm-dot" style="background:#f59e0b"></span><strong>${zh ? "限制酶與黏性末端" : "Cut Enzyme & Overhangs"}:</strong> ${escSbol(enz)} (5' <code>${escSbol(fs5)}</code> ··· 3' <code>${escSbol(fs3)}</code>)</div>
+          <div><span class="pm-dot" style="background:#ec4899"></span><strong>${zh ? "抗藥性篩選" : "Resistance"}:</strong> ${escSbol(resLabel)}</div>
+          <div><span class="pm-dot" style="background:#0ea5e9"></span><strong>${zh ? "複製起點 / 拷貝數" : "Origin / Copy #"}:</strong> ${escSbol(oriLabel)} ${p.copyNumber && !/^CopyNu/i.test(p.copyNumber) ? `(${escSbol(p.copyNumber)})` : ""}</div>
         </div>
       </div>
     `;
@@ -1189,5 +1919,285 @@
     });
 
     update(h.K);
+  };
+
+  // =========================================================================
+  // Interactive SBOL Composite Architecture + Dual-Column Inspector (Option 3B)
+  // =========================================================================
+  const SBOL_META = {
+    promoter:   { badge: "Prom",   labelZh: "啟動子 (Promoter)",         labelEn: "Promoter",            color: "#4ade80", text: "#86efac", cls: "sbol-r-prom", w: 112 },
+    operator:   { badge: "Op",     labelZh: "操縱子位點 (Operator)",     labelEn: "Operator Site",       color: "#2dd4bf", text: "#99f6e4", cls: "sbol-r-op",   w: 96  },
+    rbs:        { badge: "RBS",    labelZh: "核糖體結合位 (RBS)",        labelEn: "RBS",                 color: "#fbbf24", text: "#fde68a", cls: "sbol-r-rbs",  w: 102 },
+    insulator:  { badge: "Ins",    labelZh: "絕緣 / 空白框架",           labelEn: "Insulator / Frame",   color: "#fb923c", text: "#fed7aa", cls: "sbol-r-ins",  w: 112 },
+    signal:     { badge: "SP",     labelZh: "分泌訊號肽 (Signal)",       labelEn: "Signal Peptide",      color: "#38bdf8", text: "#7dd3fc", cls: "sbol-r-sig",  w: 108 },
+    cds:        { badge: "CDS",    labelZh: "核心編碼序列 (CDS)",        labelEn: "Coding Sequence",     color: "#8b5cf6", text: "#ddd6fe", cls: "sbol-r-cds",  w: 158 },
+    linker:     { badge: "Link",   labelZh: "連接肽 (Linker)",           labelEn: "Linker",              color: "#22d3ee", text: "#a5f3fc", cls: "sbol-r-link", w: 94  },
+    tag:        { badge: "Tag",    labelZh: "親和 / 偵測標籤 (Tag)",     labelEn: "Affinity Tag",        color: "#ec4899", text: "#f9a8d4", cls: "sbol-r-tag",  w: 92  },
+    ires:       { badge: "IRES",   labelZh: "內部核糖體進入位點 (IRES)", labelEn: "IRES",                color: "#818cf8", text: "#c7d2fe", cls: "sbol-r-ires", w: 104 },
+    terminator: { badge: "Term",   labelZh: "轉錄終止子 (Terminator)",   labelEn: "Terminator",          color: "#f87171", text: "#fca5a5", cls: "sbol-r-term", w: 104 },
+    module:     { badge: "TU",     labelZh: "複合功能次模組 (Module)",   labelEn: "Sub-Module (TU)",     color: "#6366f1", text: "#c7d2fe", cls: "sbol-r-mod",  w: 162 },
+  };
+
+  function escSbol(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function truncSbol(s, maxLen) {
+    const str = String(s || "");
+    return str.length > maxLen ? str.slice(0, maxLen - 1) + "…" : str;
+  }
+
+  function renderSbolSvg(comp, activeIdx, lang) {
+    const zh = lang === "zh";
+    const items = comp.components || [];
+    const gap = 16;
+    const padX = 40;
+    let cursor = padX;
+    const layout = items.map((c) => {
+      const m = SBOL_META[c.role] || SBOL_META.cds;
+      const x = cursor;
+      cursor += m.w + gap;
+      return { c, m, x, w: m.w };
+    });
+    const totalW = Math.max(760, cursor - gap + padX);
+    const yLine = 76;
+    const hasOh = Array.isArray(comp.overhangs) && comp.overhangs.length > 0;
+    const svgH = hasOh ? 156 : 140;
+
+    // Center content if totalW > used width
+    const usedW = cursor - gap - padX;
+    const offsetX = Math.max(0, Math.floor((totalW - usedW - padX * 2) / 2));
+
+    let glyphs = "";
+    layout.forEach((item, idx) => {
+      const { c, m, w } = item;
+      const x = item.x + offsetX;
+      const cx = x + w / 2;
+      const isSel = idx === activeIdx;
+      const strokeSel = isSel ? ' stroke="#fde047" stroke-width="2.5" filter="url(#sbolGlow)"' : "";
+      const selFrame = isSel
+        ? `<rect x="${x - 6}" y="12" width="${w + 12}" height="118" rx="11" fill="rgba(139,92,246,0.18)" stroke="#a78bfa" stroke-dasharray="4 3" stroke-width="1.5"/>
+           <rect x="${cx - 34}" y="17" width="68" height="17" rx="8.5" fill="#fde047"/>
+           <text x="${cx}" y="29" text-anchor="middle" font-size="9.5" font-weight="800" fill="#422006">${zh ? "★ 檢視中" : "★ Selected"}</text>`
+        : "";
+
+      let shape = "";
+      const shortName = escSbol(truncSbol(c.name, 14));
+      const shortRole = escSbol(truncSbol(zh ? c.roleZh : c.roleEn, 11));
+
+      if (c.role === "promoter") {
+        shape = `
+          <path d="M ${cx - 26} ${yLine} L ${cx - 26} 40 L ${cx + 22} 40" fill="none" stroke="${isSel ? "#fde047" : "#4ade80"}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"${isSel ? ' filter="url(#sbolGlow)"' : ""}/>
+          <polygon points="${cx + 18},32 ${cx + 34},40 ${cx + 18},48" fill="${isSel ? "#fde047" : "#4ade80"}"/>
+          <rect x="${x + 2}" y="${yLine + 11}" width="${w - 4}" height="35" rx="7" fill="#1e293b" stroke="${isSel ? "#fde047" : "#334155"}"/>
+          <text x="${cx}" y="${yLine + 26}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#86efac">${shortName}</text>
+          <text x="${cx}" y="${yLine + 40}" text-anchor="middle" font-size="9" fill="#94a3b8">${shortRole}</text>
+        `;
+      } else if (c.role === "rbs") {
+        shape = `
+          <path d="M ${cx - 22} ${yLine} A 22 22 0 0 1 ${cx + 22} ${yLine} Z" fill="#fbbf24" stroke="${isSel ? "#fde047" : "#d97706"}" stroke-width="2"${isSel ? ' filter="url(#sbolGlow)"' : ""}/>
+          <rect x="${x + 2}" y="${yLine + 11}" width="${w - 4}" height="35" rx="7" fill="#1e293b" stroke="${isSel ? "#fde047" : "#334155"}"/>
+          <text x="${cx}" y="${yLine + 26}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fde68a">${shortName}</text>
+          <text x="${cx}" y="${yLine + 40}" text-anchor="middle" font-size="9" fill="#94a3b8">${shortRole}</text>
+        `;
+      } else if (c.role === "terminator") {
+        shape = `
+          <line x1="${cx}" y1="${yLine}" x2="${cx}" y2="40" stroke="${isSel ? "#fde047" : "#f87171"}" stroke-width="4.5" stroke-linecap="round"${isSel ? ' filter="url(#sbolGlow)"' : ""}/>
+          <line x1="${cx - 22}" y1="40" x2="${cx + 22}" y2="40" stroke="${isSel ? "#fde047" : "#f87171"}" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="${x + 2}" y="${yLine + 11}" width="${w - 4}" height="35" rx="7" fill="#1e293b" stroke="${isSel ? "#fde047" : "#334155"}"/>
+          <text x="${cx}" y="${yLine + 26}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fca5a5">${shortName}</text>
+          <text x="${cx}" y="${yLine + 40}" text-anchor="middle" font-size="9" fill="#94a3b8">${shortRole}</text>
+        `;
+      } else if (c.role === "signal") {
+        shape = `
+          <rect x="${x + 4}" y="${yLine - 20}" width="${w - 8}" height="40" rx="6" fill="#0284c7" stroke="${isSel ? "#fde047" : "#38bdf8"}" stroke-width="2"${isSel ? ' filter="url(#sbolGlow)"' : ""}/>
+          <line x1="${x + 20}" y1="${yLine - 20}" x2="${x + 12}" y2="${yLine + 20}" stroke="#bae6fd" stroke-width="2" opacity="0.4"/>
+          <line x1="${x + 40}" y1="${yLine - 20}" x2="${x + 32}" y2="${yLine + 20}" stroke="#bae6fd" stroke-width="2" opacity="0.4"/>
+          <line x1="${x + 60}" y1="${yLine - 20}" x2="${x + 52}" y2="${yLine + 20}" stroke="#bae6fd" stroke-width="2" opacity="0.4"/>
+          <line x1="${x + 80}" y1="${yLine - 20}" x2="${x + 72}" y2="${yLine + 20}" stroke="#bae6fd" stroke-width="2" opacity="0.4"/>
+          <text x="${cx}" y="${yLine + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">${shortName}</text>
+          <text x="${cx}" y="${yLine + 38}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7dd3fc">${shortRole}</text>
+        `;
+      } else if (c.role === "cds") {
+        shape = `
+          <polygon points="${x + 4},${yLine - 22} ${x + w - 26},${yLine - 22} ${x + w - 4},${yLine} ${x + w - 26},${yLine + 22} ${x + 4},${yLine + 22}" fill="#8b5cf6" stroke="${isSel ? "#fde047" : "#a78bfa"}" stroke-width="${isSel ? "2.5" : "2"}"${isSel ? ' filter="url(#sbolGlow)"' : ""}/>
+          <text x="${cx - 6}" y="${yLine + 5}" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">${shortName}</text>
+          <text x="${cx}" y="${yLine + 39}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ddd6fe">${shortRole}</text>
+        `;
+      } else if (c.role === "tag") {
+        shape = `
+          <rect x="${x + 6}" y="${yLine - 15}" width="${w - 12}" height="30" rx="15" fill="#ec4899" stroke="${isSel ? "#fde047" : "#f472b6"}" stroke-width="2"${isSel ? ' filter="url(#sbolGlow)"' : ""}/>
+          <text x="${cx}" y="${yLine + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${shortName}</text>
+          <text x="${cx}" y="${yLine + 38}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#f9a8d4">${shortRole}</text>
+        `;
+      } else if (c.role === "operator") {
+        shape = `
+          <rect x="${x + 12}" y="${yLine - 17}" width="${w - 24}" height="34" rx="5" fill="#0d9488" stroke="${isSel ? "#fde047" : "#2dd4bf"}" stroke-width="2"${isSel ? ' filter="url(#sbolGlow)"' : ""}/>
+          <text x="${cx}" y="${yLine + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${shortName}</text>
+          <text x="${cx}" y="${yLine + 38}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#99f6e4">${shortRole}</text>
+        `;
+      } else if (c.role === "linker") {
+        shape = `
+          <rect x="${x + 6}" y="${yLine - 11}" width="${w - 12}" height="22" rx="11" fill="#0891b2" stroke="${isSel ? "#fde047" : "#22d3ee"}" stroke-width="2"${isSel ? ' filter="url(#sbolGlow)"' : ""}/>
+          <text x="${cx}" y="${yLine + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">${shortName}</text>
+          <text x="${cx}" y="${yLine + 38}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#a5f3fc">${shortRole}</text>
+        `;
+      } else if (c.role === "ires") {
+        shape = `
+          <path d="M ${x + 10} ${yLine} Q ${cx - 14} ${yLine - 34}, ${cx} ${yLine - 14} Q ${cx + 14} ${yLine - 34}, ${x + w - 10} ${yLine} Z" fill="#6366f1" stroke="${isSel ? "#fde047" : "#a5b4fc"}" stroke-width="2"${isSel ? ' filter="url(#sbolGlow)"' : ""}/>
+          <rect x="${x + 4}" y="${yLine + 11}" width="${w - 8}" height="35" rx="7" fill="#1e293b" stroke="${isSel ? "#fde047" : "#334155"}"/>
+          <text x="${cx}" y="${yLine + 26}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c7d2fe">${shortName}</text>
+          <text x="${cx}" y="${yLine + 40}" text-anchor="middle" font-size="9" fill="#94a3b8">${shortRole}</text>
+        `;
+      } else if (c.role === "insulator") {
+        shape = `
+          <rect x="${x + 8}" y="${yLine - 18}" width="${w - 16}" height="36" rx="6" fill="#334155" stroke="${isSel ? "#fde047" : "#fb923c"}" stroke-width="2" stroke-dasharray="5 3"${isSel ? ' filter="url(#sbolGlow)"' : ""}/>
+          <text x="${cx}" y="${yLine + 4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fed7aa">${shortName}</text>
+          <text x="${cx}" y="${yLine + 38}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fdba74">${shortRole}</text>
+        `;
+      } else {
+        // module (Level 2 / composite sub-TU block)
+        shape = `
+          <rect x="${x + 4}" y="${yLine - 24}" width="${w - 8}" height="48" rx="9" fill="#312e81" stroke="${isSel ? "#fde047" : "#818cf8"}" stroke-width="2"${isSel ? ' filter="url(#sbolGlow)"' : ""}/>
+          <text x="${cx}" y="${yLine - 2}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">${shortName}</text>
+          <text x="${cx}" y="${yLine + 14}" text-anchor="middle" font-size="9.5" fill="#c7d2fe">TU Module</text>
+          <text x="${cx}" y="${yLine + 41}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#a5b4fc">${shortRole}</text>
+        `;
+      }
+
+      glyphs += `<g class="sbol-node" data-sbol-idx="${idx}" style="cursor:pointer">${selFrame}${shape}</g>`;
+    });
+
+    // Optional overhangs along bottom
+    let ohSvg = "";
+    if (hasOh) {
+      const ohs = comp.overhangs;
+      const startX = offsetX + padX - 4;
+      const endX = offsetX + padX + usedW + 4;
+      ohs.forEach((oh, i) => {
+        const px = ohs.length > 1 ? startX + ((endX - startX) * i) / (ohs.length - 1) : (startX + endX) / 2;
+        ohSvg += `<text x="${px.toFixed(0)}" y="148" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#38bdf8" opacity="0.88">${escSbol(oh)}</text>`;
+      });
+    }
+
+    return `
+      <svg class="sbol-svg" viewBox="0 0 ${totalW} ${svgH}" width="100%" style="min-width:${Math.min(totalW, 640)}px;height:auto;display:block" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="sbolGlow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#fde047" flood-opacity="0.72"/>
+          </filter>
+        </defs>
+        <line x1="26" y1="${yLine}" x2="${totalW - 26}" y2="${yLine}" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>
+        <text x="12" y="${yLine + 4}" font-size="11" font-weight="700" fill="#94a3b8">5'</text>
+        <text x="${totalW - 20}" y="${yLine + 4}" font-size="11" font-weight="700" fill="#94a3b8">3'</text>
+        ${glyphs}
+        ${ohSvg}
+      </svg>
+    `;
+  }
+
+  window.MOUNT_COMPOSITE_INSPECTOR = function (container, part, lang, onJumpPart) {
+    if (!container || !part || !part.composition) return;
+    const comp = part.composition;
+    const items = comp.components || [];
+    if (!items.length) return;
+    const zh = lang === "zh";
+
+    // Default to first CDS or module so user immediately sees core payload
+    let activeIdx = items.findIndex((c) => c.role === "cds" || c.role === "module");
+    if (activeIdx < 0) activeIdx = 0;
+
+    function render() {
+      const sel = items[activeIdx] || items[0];
+      const meta = SBOL_META[sel.role] || SBOL_META.cds;
+      const prevName = activeIdx > 0 ? items[activeIdx - 1].name : "5'";
+      const nextName = activeIdx < items.length - 1 ? items[activeIdx + 1].name : "3'";
+
+      const listHtml = items.map((c, idx) => {
+        const m = SBOL_META[c.role] || SBOL_META.cds;
+        const idTag = c.partId
+          ? `<span class="sbol-id-tag">${escSbol(c.partId)}${idx === activeIdx ? " ◀" : ""}</span>`
+          : `<span class="sbol-id-tag muted">${zh ? "內嵌" : "Inline"}${idx === activeIdx ? " ◀" : ""}</span>`;
+        return `
+          <button type="button" class="sbol-list-item ${idx === activeIdx ? "active" : ""}" data-sbol-idx="${idx}">
+            <span class="sbol-idx-dot">${idx + 1}</span>
+            <span class="sbol-role-pill ${m.cls}">${escSbol(m.badge)}</span>
+            <span class="sbol-item-name">${escSbol(c.name)}</span>
+            ${idTag}
+          </button>
+        `;
+      }).join("");
+
+      const jumpBtn = sel.partId
+        ? `<button type="button" class="sbol-jump-btn" data-jump-subpart="${escSbol(sel.partId)}">🔗 ${zh ? "跳轉至" : "Open"} ${escSbol(sel.partId)} ↗</button>`
+        : `<span class="sbol-inline-tag">${zh ? "內嵌序列元件" : "Inline sequence element"}</span>`;
+
+      container.innerHTML = `
+        <div class="sbol-stage">
+          <div class="sbol-stage-head">
+            <span>🧬 <strong>${zh ? "SBOL 複合元件架構圖" : "SBOL Composite Architecture"}</strong> · 5' → 3' (${items.length} ${zh ? "個次單元" : "subparts"})</span>
+            <span class="sbol-stage-hint">👆 ${zh ? "點擊圖上任一符號或下方清單可切換檢視" : "Click any SBOL glyph or row below to inspect"}</span>
+          </div>
+          <div class="sbol-svg-scroll">
+            ${renderSbolSvg(comp, activeIdx, lang)}
+          </div>
+        </div>
+
+        <div class="sbol-split-grid">
+          <div class="sbol-panel">
+            <div class="sbol-panel-title">📋 ${zh ? "組成次單元清單 (5' → 3')" : "Subparts List (5' → 3')"}</div>
+            <div class="sbol-list">${listHtml}</div>
+          </div>
+
+          <div class="sbol-panel">
+            <div class="sbol-panel-title">🔎 ${zh ? `次單元詳情檢視（第 ${activeIdx + 1} / ${items.length} 段）` : `Subpart Inspector (#${activeIdx + 1} of ${items.length})`}</div>
+            <div class="sbol-inspector-card">
+              <div class="sbol-inspector-top">
+                <span class="sbol-role-pill ${meta.cls}">${escSbol(zh ? meta.labelZh : meta.labelEn)}</span>
+                ${jumpBtn}
+              </div>
+              <div class="sbol-inspector-name">${escSbol(sel.name)}</div>
+              <p class="sbol-inspector-desc">${escSbol(zh ? sel.descZh : sel.descEn)}</p>
+              <div class="sbol-kv-row">
+                <div class="sbol-kv">
+                  <span>${zh ? "上下游銜接" : "Flanking Context"}</span>
+                  <strong>${escSbol(prevName)} ➔ [${escSbol(sel.name)}] ➔ ${escSbol(nextName)}</strong>
+                </div>
+                <div class="sbol-kv">
+                  <span>${zh ? "於裝置中之角色" : "Role in Device"}</span>
+                  <strong>${escSbol(zh ? (sel.noteZh || sel.roleZh) : (sel.noteEn || sel.roleEn))}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="sbol-mech-box">
+              <strong>⚡ ${zh ? "整體運作機制與搭配條件：" : "Overall Mechanism & Dependencies:"}</strong>
+              ${escSbol(zh ? comp.mechanismZh : comp.mechanismEn)}
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll("[data-sbol-idx]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const next = parseInt(el.dataset.sbolIdx, 10);
+          if (!isNaN(next) && next !== activeIdx) {
+            activeIdx = next;
+            render();
+          }
+        });
+      });
+
+      const jBtn = container.querySelector("[data-jump-subpart]");
+      if (jBtn && typeof onJumpPart === "function") {
+        jBtn.addEventListener("click", () => onJumpPart(jBtn.dataset.jumpSubpart));
+      }
+    }
+
+    render();
   };
 })();

@@ -42,10 +42,10 @@ def collect_all_part_ids():
 def fetch_one(part_id):
     slug = part_id.lower().replace("_", "-")
     url = f"https://api.registry.igem.org/v1/parts/slugs/{slug}"
-    req = urllib.request.Request(url, headers={"User-Agent": "iGEM-Kit-Explorer/1.0"})
-    for attempt in range(3):
+    req = urllib.request.Request(url, headers={"User-Agent": "GEMS-Gene-Bank/1.0"})
+    for attempt in range(5):
         try:
-            with urllib.request.urlopen(req, timeout=6) as resp:
+            with urllib.request.urlopen(req, timeout=10) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 return part_id, {
                     "title": data.get("title") or "",
@@ -61,12 +61,12 @@ def fetch_one(part_id):
             if e.code == 404:
                 return part_id, {"_not_found": True}
             if e.code == 429:
-                time.sleep(2.0 * (attempt + 1))
+                time.sleep(3.0 * (attempt + 1))
                 continue
             return part_id, {"_error": f"HTTP {e.code}"}
         except Exception as e:
-            if attempt < 1:
-                time.sleep(0.5)
+            if attempt < 3:
+                time.sleep(1.0 * (attempt + 1))
             else:
                 return part_id, {"_error": str(e)}
     return part_id, {"_error": "max_retries"}
@@ -78,30 +78,28 @@ def main():
             cache = json.load(f)
 
     all_ids = collect_all_part_ids()
-    todo = [pid for pid in all_ids if pid not in cache]
-    print(f"Total unique BBa IDs across 2022-2026: {len(all_ids)} | Cached: {len(cache)} | To fetch: {len(todo)}", flush=True)
+    # Retry previously rate-limited entries as well as uncached IDs
+    todo = [pid for pid in all_ids if pid not in cache or cache[pid].get("_error")]
+    print(f"Total unique BBa IDs across 2022-2026: {len(all_ids)} | Valid cached: {len(all_ids) - len(todo)} | To fetch: {len(todo)}", flush=True)
 
     if not todo:
         print("All parts already cached.", flush=True)
         return
 
-    done = 0
     ok = 0
     err_429 = 0
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        futs = {ex.submit(fetch_one, pid): pid for pid in todo}
-        for fut in as_completed(futs):
-            pid, res = fut.result()
-            cache[pid] = res
-            done += 1
-            if not res.get("_not_found") and not res.get("_error"):
-                ok += 1
-            elif res.get("_error") == "max_retries":
-                err_429 += 1
-            if done % 25 == 0 or done == len(todo):
-                print(f"Progress: {done}/{len(todo)} (found: {ok}, rate_limited: {err_429})", flush=True)
-                with open(CACHE_PATH, "w", encoding="utf-8") as f:
-                    json.dump(cache, f, ensure_ascii=False, indent=1)
+    for done, pid in enumerate(todo, 1):
+        _, res = fetch_one(pid)
+        cache[pid] = res
+        time.sleep(0.35)
+        if not res.get("_not_found") and not res.get("_error"):
+            ok += 1
+        elif res.get("_error") == "max_retries":
+            err_429 += 1
+        if done % 15 == 0 or done == len(todo):
+            print(f"Progress: {done}/{len(todo)} (found: {ok}, rate_limited: {err_429})", flush=True)
+            with open(CACHE_PATH, "w", encoding="utf-8") as f:
+                json.dump(cache, f, ensure_ascii=False, indent=1)
 
     print(f"Done! Total cached: {len(cache)}", flush=True)
 

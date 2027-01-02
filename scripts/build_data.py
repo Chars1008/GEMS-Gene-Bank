@@ -13,8 +13,13 @@ import xml.etree.ElementTree as ET
 import zipfile
 from collections import defaultdict
 
+from catalog_enrichment import apply_catalog_enrichment
+from composite_knowledge import COMPOSITE_DB
+from enzyme_enrichment import apply_enzyme_enrichment
+from vector_enrichment import apply_vector_enrichment
 from curated_knowledge import (
     ANDERSON_PROMOTERS,
+    APP_CATEGORIES,
     CATEGORIES,
     COMPARISONS,
     CRISPR_DB,
@@ -76,6 +81,60 @@ def make_registry_url(part_id, existing_url=""):
     return ""
 
 
+def extract_insert_len(seq, flank_site="", f5="", f3=""):
+    """Extract exact insert length (bp) from circular Full Plasmid Seq via Type IIS or BioBrick cut sites."""
+    if not seq:
+        return ""
+    s = seq.strip().lower()
+    n = len(s)
+    if n < 200:
+        return ""
+    s2 = s + s
+    fs = (flank_site or "").lower()
+
+    # 1. Type IIS BsaI / BsmBI
+    if "bsai" in fs or (not fs and "ggtctc" in s and "gagacc" in s):
+        p5 = f5.strip().lower() if f5 and len(f5.strip()) == 4 else ""
+        p3 = f3.strip().lower() if f3 and len(f3.strip()) == 4 else ""
+        starts = [m.start() + 7 for m in re.finditer("ggtctc", s2) if m.start() < n]
+        ends = [m.start() - 1 for m in re.finditer("gagacc", s2) if m.start() < n]
+        if p5:
+            starts = [p for p in starts if s2[p : p + 4] == p5] or starts
+        if p3:
+            ends = [p for p in ends if s2[p - 4 : p] == p3] or ends
+        best = None
+        for st in starts:
+            for en in ends:
+                d = (en - st) % n
+                if 10 <= d <= n - 1200:
+                    if best is None or d < best:
+                        best = d
+        if best is not None:
+            return str(best)
+
+    if "bsmbi" in fs or ("cgtctc" in s and "gagacg" in s):
+        starts = [m.start() + 7 for m in re.finditer("cgtctc", s2) if m.start() < n]
+        ends = [m.start() - 1 for m in re.finditer("gagacg", s2) if m.start() < n]
+        best = None
+        for st in starts:
+            for en in ends:
+                d = (en - st) % n
+                if 10 <= d <= n - 1200:
+                    if best is None or d < best:
+                        best = d
+        if best is not None:
+            return str(best)
+
+    # 2. BioBrick RFC 10 prefix/suffix
+    m_pre = re.search(r"gaattcgcggccgcttctaga?", s2)
+    m_suf = re.search(r"tactagtagcggccgctgcag", s2)
+    if m_pre and m_suf:
+        d = (m_suf.start() - m_pre.end()) % n
+        if 10 <= d <= n - 1200:
+            return str(d)
+    return ""
+
+
 def parse_modern_csv(fname, year, is_vectors=False):
     path = os.path.join(ROOT, fname)
     if not os.path.exists(path):
@@ -112,6 +171,12 @@ def parse_modern_csv(fname, year, is_vectors=False):
                 "resistance": (row.get("Resistance Marker") or "").strip(),
                 "origin": (row.get("Replication Origin") or "").strip(),
                 "seqLen": (row.get("Full Plasmid Seq Length") or "").strip(),
+                "partLen": "" if is_vectors else extract_insert_len(
+                    row.get("Full Plasmid Seq") or "",
+                    row.get("Flanking restriction site") or "",
+                    row.get("Flanking 5' FS") or "",
+                    row.get("Flanking 3' FS") or "",
+                ),
                 "seqStatus": (row.get("Sequencing Status") or row.get("2025 Status") or "").strip(),
                 "plate": plate_label,
                 "well": well,
@@ -150,6 +215,7 @@ def parse_gems_taiwan_json():
             "resistance": "",
             "origin": "",
             "seqLen": str(it.get("seqLen") or ""),
+            "partLen": str(it.get("seqLen") or ""),
             "seqStatus": f"iGEM Registry ({yr})",
             "plate": f"GEMS-Taiwan {yr} Registry",
             "well": "",
@@ -308,6 +374,7 @@ def parse_gems_taiwan_json():
             "resistance": "",
             "origin": "",
             "seqLen": str(it.get("seqLen") or ""),
+            "partLen": str(it.get("seqLen") or ""),
             "seqStatus": f"iGEM Registry ({yr})",
             "plate": f"GEMS-Taiwan {yr} Registry",
             "well": "",
@@ -402,6 +469,7 @@ def parse_gems_taiwan_json():
             "resistance": "",
             "origin": "",
             "seqLen": str(it.get("seqLen") or ""),
+            "partLen": str(it.get("seqLen") or ""),
             "seqStatus": f"iGEM Registry ({yr})",
             "plate": f"GEMS-Taiwan {yr} Registry",
             "well": "",
@@ -560,6 +628,7 @@ def parse_gems_taiwan_json():
             "resistance": "",
             "origin": "",
             "seqLen": str(it.get("seqLen") or ""),
+            "partLen": str(it.get("seqLen") or ""),
             "seqStatus": f"iGEM Registry ({yr})",
             "plate": f"GEMS-Taiwan {yr} Registry",
             "well": "",
@@ -603,6 +672,7 @@ def parse_2022_plate2():
                 "resistance": (row.get("Bacterial Resistance") or "").strip().capitalize(),
                 "origin": (row.get("Replication Origin") or "").strip(),
                 "seqLen": (row.get("Construct Length") or "").strip(),
+                "partLen": (row.get("Insert Length") or "").strip(),
                 "seqStatus": "OK",
                 "plate": "Kit Plate 2 (FreeGenes)",
                 "well": well,
@@ -641,6 +711,7 @@ def parse_gems_taiwan_json():
             "resistance": "",
             "origin": "",
             "seqLen": str(it.get("seqLen") or ""),
+            "partLen": str(it.get("seqLen") or ""),
             "seqStatus": f"iGEM Registry ({yr})",
             "plate": f"GEMS-Taiwan {yr} Registry",
             "well": "",
@@ -799,6 +870,7 @@ def parse_gems_taiwan_json():
             "resistance": "",
             "origin": "",
             "seqLen": str(it.get("seqLen") or ""),
+            "partLen": str(it.get("seqLen") or ""),
             "seqStatus": f"iGEM Registry ({yr})",
             "plate": f"GEMS-Taiwan {yr} Registry",
             "well": "",
@@ -1030,11 +1102,59 @@ def classify_and_enrich(part, reg_cache):
         part["specsZh"], part["specsEn"] = specs_zh, specs_en
         part["refs"] = list(dict.fromkeys(refs))[:4]
         part["usageCount"] = reg.get("usageCount", 0)
-        part["cutEnzyme"] = "BsaI / RFC 10"
         part["oh5"], part["oh3"] = "", ""
+        if gyr == "2026":
+            part["assembly"] = "Type IIS Golden Gate (SubtiToolKit EcoFlex)"
+            part["cutEnzyme"] = "BsaI / BsmBI (Golden Gate)"
+        elif gyr == "2025" and pid in ("BBa_25YDEAL1", "BBa_25R563SV"):
+            part["assembly"] = "Golden Gate Assembly (Type IIS)"
+            part["cutEnzyme"] = "BsaI (Golden Gate)"
+        elif gyr == "2025":
+            part["assembly"] = "EcoRI / XhoI 限制酶選殖 → pET-28a(+)"
+            part["cutEnzyme"] = "EcoRI / XhoI"
+            part["oh5"], part["oh3"] = "EcoRI", "XhoI"
+            if not part.get("backbone"):
+                part["backbone"] = "pET-28a(+)"
+            if not part.get("resistance"):
+                part["resistance"] = "Kanamycin"
+        elif gyr == "2024":
+            part["assembly"] = "Gibson Assembly → pET-28a(+)"
+            part["cutEnzyme"] = "Gibson Assembly (無切位限制)"
+            if not part.get("backbone"):
+                part["backbone"] = "pET-28a(+)"
+            if not part.get("resistance"):
+                part["resistance"] = "Kanamycin"
+        elif gyr == "2022":
+            part["assembly"] = "GEMS-Taiwan 2022 構築 (含 pET-28a(+) 元件)"
+            part["cutEnzyme"] = "Gibson / BioBrick (歷史構築)"
+        else:
+            part["assembly"] = f"GEMS-Taiwan {gyr} 團隊構築"
+            part["cutEnzyme"] = "團隊構築 (組裝法待補)"
         part["isVector"], part["dropout"] = False, ""
         part["specialBadgeZh"] = f"🏆 GEMS-Taiwan {gyr}"
         part["specialBadgeEn"] = f"🏆 GEMS-Taiwan {gyr}"
+        comp_info = COMPOSITE_DB.get(pid)
+        if comp_info:
+            if comp_info.get("forceCategory", True):
+                part["category"] = "composite"
+                if not str(part.get("subcategory", "")).startswith("comp_"):
+                    part["subcategory"] = "comp_gems"
+            part["summaryZh"] = comp_info["summaryZh"]
+            part["summaryEn"] = comp_info["summaryEn"]
+            part["usageZh"] = comp_info["usageZh"]
+            part["usageEn"] = comp_info["usageEn"]
+            part["composition"] = {
+                "components": comp_info["components"],
+                "mechanismZh": comp_info["mechanismZh"],
+                "mechanismEn": comp_info["mechanismEn"],
+                "overhangs": comp_info.get("overhangs", []),
+            }
+            part["specsZh"]["組成結構"] = f"{len(comp_info['components'])} 個次單元 (5' → 3')"
+            part["specsEn"]["Architecture"] = f"{len(comp_info['components'])} subparts (5' → 3')"
+        elif part.get("category") == "enzymes":
+            apply_enzyme_enrichment(part)
+        else:
+            apply_catalog_enrichment(part)
         return part
 
     # ---------- 8. Composite Parts / Complete Transcriptional Units (Non-GEMS) ----------
@@ -1568,6 +1688,28 @@ def classify_and_enrich(part, reg_cache):
     part["refs"] = list(dict.fromkeys(refs))[:4]
     part["usageCount"] = reg.get("usageCount", 0)
 
+    # ---------- Curated Composite Parts Enrichment (SBOL Composition + Mechanism) ----------
+    comp_info = COMPOSITE_DB.get(pid)
+    if comp_info:
+        if comp_info.get("forceCategory", True):
+            part["category"] = "composite"
+            cat = "composite"
+            if not str(part.get("subcategory", "")).startswith("comp_"):
+                part["subcategory"] = "comp_cellfree_mam"
+                sub = "comp_cellfree_mam"
+        part["summaryZh"] = comp_info["summaryZh"]
+        part["summaryEn"] = comp_info["summaryEn"]
+        part["usageZh"] = comp_info["usageZh"]
+        part["usageEn"] = comp_info["usageEn"]
+        part["composition"] = {
+            "components": comp_info["components"],
+            "mechanismZh": comp_info["mechanismZh"],
+            "mechanismEn": comp_info["mechanismEn"],
+            "overhangs": comp_info.get("overhangs", []),
+        }
+        part["specsZh"]["組成結構"] = f"{len(comp_info['components'])} 個次單元 (5' → 3')"
+        part["specsEn"]["Architecture"] = f"{len(comp_info['components'])} subparts (5' → 3')"
+
     if "bnext" in low_col:
         part["specialBadgeZh"] = "⚡ Nucleus bNext (無細胞)"
         part["specialBadgeEn"] = "⚡ Nucleus bNext (Cell-Free)"
@@ -1580,10 +1722,11 @@ def classify_and_enrich(part, reg_cache):
                 continue
             part["specialBadgeZh"] = sinfo["badge_zh"]
             part["specialBadgeEn"] = sinfo["badge_en"]
-            part["summaryZh"] = sinfo["zh"]
-            part["summaryEn"] = sinfo["en"]
-            part["usageZh"] = sinfo["use_zh"]
-            part["usageEn"] = sinfo["use_en"]
+            if not comp_info:
+                part["summaryZh"] = sinfo["zh"]
+                part["summaryEn"] = sinfo["en"]
+                part["usageZh"] = sinfo["use_zh"]
+                part["usageEn"] = sinfo["use_en"]
             part["specsZh"]["特殊功能"] = sinfo["badge_zh"]
             part["specsEn"]["Special Function"] = sinfo["badge_en"]
             if sinfo["ref"] not in part["refs"]:
@@ -1641,6 +1784,49 @@ def classify_and_enrich(part, reg_cache):
     part["dropout"] = dropout
     if cat == "cloning":
         part["cloningRole"] = classify_cloning_role(low_name, low_role, asm_low, is_vec)
+
+    # ---------- Differentiated Vector & Modular Toolkit Enrichment (JUMP / STK / OYC) ----------
+    if not comp_info and not part.get("specialBadgeZh") and sub in ("jump", "stk", "oyc"):
+        apply_vector_enrichment(part)
+
+    # ---------- Differentiated Functional Enzyme Enrichment (252 Enzymes) ----------
+    if not comp_info and cat == "enzymes":
+        apply_enzyme_enrichment(part)
+
+    # ---------- Comprehensive Catalog Enrichment (Remaining Cloning, Reporters, Regulatory, Inducible, Other) ----------
+    if not comp_info:
+        apply_catalog_enrichment(part)
+
+    # ---------- Ensure Insert / Part Length (partLen) for non-vector parts ----------
+    if not part.get("isVector") and not part.get("partLen"):
+        reg_len = reg.get("seqLen")
+        if reg_len and int(reg_len) > 0:
+            part["partLen"] = str(reg_len)
+        else:
+            # Check STK description/notes for explicit bp length
+            stk_txt = f"{part.get('stkDesc', '')} {part.get('stkNotes', '')}"
+            m_bp = re.search(r"\b(\d{2,5})\s*bp\b", stk_txt, re.I)
+            if m_bp:
+                part["partLen"] = m_bp.group(1)
+            else:
+                # Estimate from known exact backbone size if Full Plasmid Seq Length is known
+                try:
+                    full_l = int(str(part.get("seqLen") or "").replace(",", "").strip())
+                except ValueError:
+                    full_l = 0
+                bb_str = (part.get("backbone") or "").lower()
+                bb_est = 0
+                if "j435500" in bb_str or "popen" in bb_str:
+                    bb_est = 2001
+                elif "psb1c" in bb_str:
+                    bb_est = 2070
+                elif "j433100" in bb_str or "j43310" in bb_str:
+                    bb_est = 1755
+                elif "pstk" in bb_str:
+                    bb_est = 2200
+                if full_l > 0 and bb_est > 0 and full_l > bb_est + 12:
+                    part["partLen"] = str(full_l - bb_est)
+                    part["partLenEst"] = True
 
     # ---------- Attach Hill Equation Parameters (Meyer 2019 / Cello 2016) ----------
     hill = None
@@ -1789,6 +1975,189 @@ def compute_companion_links(parts_by_id):
         p["related"] = rel[:6]
 
 
+def classify_application(p):
+    """Assign primary application category/subcategory, secondary cross-cutting appTags, and normalized hostGroup."""
+    pid = p["id"]
+    name = (p.get("name") or "").lower()
+    cat = p.get("category") or ""
+    sub = p.get("subcategory") or ""
+    col = (p.get("collection") or "").lower()
+    role = (p.get("cloningRole") or "").lower()
+    host = (p.get("hostEn") or "").lower()
+
+    # Normalized chassis group for clean UI filtering
+    if "cell-free" in host:
+        host_group = "cellfree"
+    elif "mammalian" in host:
+        host_group = "mammalian"
+    elif "yeast" in host or "cerevisiae" in host or "pastoris" in host:
+        host_group = "yeast"
+    elif "subtilis" in host:
+        host_group = "bsub"
+    elif "plant" in host or "agrobacterium" in host:
+        host_group = "plant"
+    else:
+        host_group = "ecoli"
+
+    tags = []
+    is_dropout_vec = bool(p.get("dropout")) or "replacable cassette" in name or "replaceable cassette" in name
+
+    # 0. Explicit cloning/integration backbone overrides (prevent dropout genes like sfGFP / mScarlet / CcdB / "plasmid" from misrouting!)
+    if pid == "BBa_J428385" or "pjump18-uac" in name:
+        app_cat = "app_dna_assembly"
+        app_sub = "app_asm_ecoli"
+
+    elif "integration" in col or "posip" in name:
+        app_cat = "app_crispr_editing"
+        app_sub = "app_edit_int"
+        tags.append("app_dna_assembly")
+
+    elif pid == "BBa_26VTO4DX" or "replacable cassette" in name or "replaceable cassette" in name:
+        app_cat = "app_dna_assembly"
+        app_sub = "app_asm_bsub"
+
+    # 7. Plastic Degradation & Biomass Conversion
+    elif sub == "enz_plastic" or any(k in name for k in ("petase", "bhetase", "tfcut", "egls", "cbha", "bgla", "chi18", "tph operon", "tpa-inducible")):
+        app_cat = "app_bioremediation"
+        if sub == "enz_plastic" or any(k in name for k in ("petase", "bhetase", "tfcut")):
+            app_sub = "app_bio_pet"
+        elif any(k in name for k in ("tph operon", "tpa-inducible")):
+            app_sub = "app_bio_tpa"
+            tags.append("app_biosensing")
+        else:
+            app_sub = "app_bio_poly"
+            if "yebf" in name:
+                tags.append("app_protein_prod")
+
+    # 8. Agri-Biotech, Plant Engineering & Biocontrol (except genuine plant reporters -> app_readout with agri tag)
+    elif cat != "reporters" and ("plant" in col or sub == "loop_plant" or "pti" in col or pid == "BBa_J428083" or any(k in name for k in ("acds", "lea14", "bopep4", "cyt2ba", "vip3aa", "bmk it1", "xpp81", "p20-cyt2ba"))):
+        app_cat = "app_agri_plant"
+        if any(k in name for k in ("acds", "lea14", "bopep4")):
+            app_sub = "app_agri_releaf"
+            if any(k in name for k in ("pcpcg2", "ccasr")):
+                tags.append("app_biosensing")
+            if any(k in name for k in ("samyq", "csn-")):
+                tags.append("app_protein_prod")
+        elif any(k in name for k in ("cyt2ba", "vip3aa", "bmk it1", "xpp81", "p20-cyt2ba")):
+            app_sub = "app_agri_biocontrol"
+        elif sub == "loop_plant" or "pti" in col or "loop" in col or role == "vector":
+            app_sub = "app_agri_vec"
+            tags.append("app_dna_assembly")
+        else:
+            app_sub = "app_agri_reg"
+
+    # 9. Biosafety & Living Materials (exclude cloning vectors with CcdB dropout)
+    elif cat != "cloning" and not is_dropout_vec and any(k in name for k in ("ccda", "ccdb", "csgbac", "csgefg", "csg construct", "biofilm", "metj")):
+        app_cat = "app_biosafety_materials"
+        if any(k in name for k in ("ccda", "ccdb")):
+            app_sub = "app_safe_kill"
+        else:
+            app_sub = "app_safe_biofilm"
+            if cat == "qs":
+                tags.append("app_biosensing")
+
+    # 10. Metabolic Engineering & Cell-Free
+    elif any(k in name for k in ("limonene", "linalool", "carveol", "fpp synthase", "gpp synthase", "ggpp synthase", "ho1:pcya")) or "nucleus bnext" in col:
+        app_cat = "app_metabolic_cellfree"
+        if "nucleus bnext" in col:
+            app_sub = "app_meta_txlt"
+            if any(k in name for k in ("laco", "teto", "tetr", "bjai", "bjar")) or cat == "qs":
+                tags.append("app_biosensing")
+        else:
+            app_sub = "app_meta_biosyn"
+            if "ho1:pcya" in name:
+                tags.append("app_biosensing")
+
+    # 6. CRISPR & Genome Editing
+    elif cat == "crispr":
+        app_cat = "app_crispr_editing"
+        if sub == "cas_nuclease":
+            app_sub = "app_edit_cas"
+        elif sub == "cas_dead_be":
+            app_sub = "app_edit_be"
+        else:
+            app_sub = "app_edit_acr"
+
+    # 5 (special fix). Asimov mammalian process/reference control plasmids
+    elif pid in ("BBa_J433048", "BBa_J433049", "BBa_J433050", "BBa_J433051"):
+        app_cat = "app_readout"
+        app_sub = "app_read_cal"
+
+    # 4. Biosensing, Optogenetics & Genetic Circuits
+    elif cat in ("inducible", "qs") or any(k in name for k in ("ccas", "ccar", "pcpcg2", "mler")):
+        app_cat = "app_biosensing"
+        if any(k in name for k in ("ccas", "ccar", "pcpcg2")):
+            app_sub = "app_sens_opto"
+        elif cat == "qs":
+            app_sub = "app_sens_qs"
+        elif sub == "ind_tetr_ortho":
+            app_sub = "app_sens_logic"
+        else:
+            app_sub = "app_sens_chem"
+
+    # 5. Signal Readout, Visualization & Calibration (strictly exclude cloning / dropout vectors!)
+    elif cat == "reporters" or sub == "comp_interlab" or pid == "BBa_J04450" or (cat != "cloning" and not is_dropout_vec and any(k in name for k in ("positive control", "mscarlet", "sfgfp"))):
+        app_cat = "app_readout"
+        if sub == "reporter_fp" or pid == "BBa_J04450" or (cat != "reporters" and ("mscarlet" in name or "sfgfp" in name)):
+            app_sub = "app_read_fp"
+        elif sub in ("reporter_cp", "reporter_chromo_enz"):
+            app_sub = "app_read_vis"
+        elif sub in ("reporter_luc", "reporter_dual"):
+            app_sub = "app_read_luc"
+        else:
+            app_sub = "app_read_cal"
+        if "plant" in col:
+            tags.append("app_agri_plant")
+
+    # 2. In-House Lab Reagents (Open Enzymes)
+    elif sub in ("enz_dna_pol", "enz_rna_pol_rt", "enz_restriction_mtase", "enz_ligase_recomb", "enz_nuclease_mod"):
+        app_cat = "app_lab_reagents"
+        if sub == "enz_dna_pol":
+            app_sub = "app_reag_pcr"
+        elif sub == "enz_rna_pol_rt":
+            app_sub = "app_reag_rna"
+        elif sub == "enz_restriction_mtase":
+            app_sub = "app_reag_re"
+        elif sub == "enz_ligase_recomb":
+            app_sub = "app_reag_lig"
+        else:
+            app_sub = "app_reag_mod"
+
+    # 3. Protein Expression, Secretion & Purification
+    elif role in ("secretion", "tag") or sub == "enz_protease" or cat == "regulatory" or sub == "ecoli_toolkit" or "protein expression" in col or any(k in name for k in ("ero1", "hac1p", "kar2p", "pdi1", "rpp0", "eebd-rbs0", "ptagc+rbs")):
+        app_cat = "app_protein_prod"
+        if role == "secretion":
+            app_sub = "app_prot_sec"
+        elif role == "tag" or sub == "enz_protease":
+            app_sub = "app_prot_tag"
+            if sub == "enz_protease":
+                tags.append("app_lab_reagents")
+        elif any(k in name for k in ("ero1", "hac1p", "kar2p", "pdi1", "rpp0")):
+            app_sub = "app_prot_fold"
+        elif cat == "regulatory" or any(k in name for k in ("eebd-rbs0", "ptagc+rbs")):
+            app_sub = "app_prot_tune"
+        else:
+            app_sub = "app_prot_vec"
+            tags.append("app_dna_assembly")
+
+    # 1. DNA Assembly & Cloning (fallback for all remaining cloning parts)
+    else:
+        app_cat = "app_dna_assembly"
+        if sub == "oyc":
+            app_sub = "app_asm_yeast"
+        elif sub == "stk":
+            app_sub = "app_asm_bsub"
+        elif sub == "mammalian_asimov":
+            app_sub = "app_asm_mammalian"
+        else:
+            app_sub = "app_asm_ecoli"
+
+    p["appCategory"] = app_cat
+    p["appSubcategory"] = app_sub
+    p["appTags"] = [t for t in dict.fromkeys(tags) if t != app_cat]
+    p["hostGroup"] = host_group
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     reg_cache = load_registry_cache()
@@ -1831,6 +2200,7 @@ def main():
                 "resistance": row["resistance"],
                 "origin": row["origin"],
                 "seqLen": row["seqLen"],
+                "partLen": row.get("partLen", ""),
                 "stkDesc": row.get("stkDesc", ""),
                 "stkNotes": row.get("stkNotes", ""),
                 "stkLevel": row.get("stkLevel", ""),
@@ -1842,9 +2212,9 @@ def main():
             }
         else:
             cur = parts_by_id[pid]
-            for fld in ("role", "collection", "assembly", "flankSite", "flank5", "flank3", "asmSite", "asm5", "asm3", "backbone", "copyNumber", "resistance", "origin", "seqLen", "url"):
-                if not cur[fld] and row[fld]:
-                    cur[fld] = row[fld]
+            for fld in ("role", "collection", "assembly", "flankSite", "flank5", "flank3", "asmSite", "asm5", "asm3", "backbone", "copyNumber", "resistance", "origin", "seqLen", "partLen", "url"):
+                if not cur.get(fld) and row.get(fld):
+                    cur[fld] = row.get(fld)
 
         cur = parts_by_id[pid]
         if yr not in cur["years"]:
@@ -1871,10 +2241,39 @@ def main():
 
     cat_counts = defaultdict(int)
     sub_counts = defaultdict(int)
+    app_cat_counts = defaultdict(int)
+    app_sub_counts = defaultdict(int)
     for pid, p in parts_by_id.items():
         classify_and_enrich(p, reg_cache)
+        classify_application(p)
+        # Clean invalid placeholder references (e.g., "None", "nan", empty)
+        if p.get("refs"):
+            cleaned_refs = []
+            for r in p["refs"]:
+                rs = str(r or "").strip()
+                if rs and rs.lower() not in ("none", "nan", "null", "n/a") and rs not in cleaned_refs:
+                    cleaned_refs.append(rs)
+            p["refs"] = cleaned_refs
+        # Tag GEMS-Taiwan <= 2023 and other parts lacking key details as "待補充" (TBD)
+        tbd_zh, tbd_en = [], []
+        yrs = p.get("years", [])
+        if any(y in ("GEMS_2022", "GEMS_2023") for y in yrs):
+            tbd_zh.append("2023 年（含）以前 GEMS-Taiwan 元件之選殖方式與承載質體骨架待補充")
+            tbd_en.append("Cloning method & plasmid backbone pending for pre-2024 GEMS-Taiwan part")
+        if not p.get("isVector") and not p.get("partLen"):
+            tbd_zh.append("元件本身 DNA 序列與精確長度 (Insert bp) 待補充")
+            tbd_en.append("Exact insert DNA sequence & length (bp) pending")
+        if len(str(p.get("summaryZh", "")).strip()) < 10:
+            tbd_zh.append("元件功能說明待補充")
+            tbd_en.append("Detailed functional description pending")
+        if tbd_zh:
+            p["needsDetail"] = True
+            p["needsDetailZh"] = "；".join(tbd_zh)
+            p["needsDetailEn"] = "; ".join(tbd_en)
         cat_counts[p["category"]] += 1
         sub_counts[p["subcategory"]] += 1
+        app_cat_counts[p["appCategory"]] += 1
+        app_sub_counts[p["appSubcategory"]] += 1
 
     compute_companion_links(parts_by_id)
 
@@ -1907,6 +2306,8 @@ def main():
                     "name": p["name"],
                     "category": p["category"],
                     "subcategory": p["subcategory"],
+                    "appCategory": p["appCategory"],
+                    "appSubcategory": p["appSubcategory"],
                     "collection": p["collection"],
                     "resistance": info["resistance"] or p["resistance"],
                     "backbone": info["backbone"] or p["backbone"],
@@ -1925,6 +2326,7 @@ def main():
             "registryEnrichedCount": len(reg_cache),
         },
         "categories": CATEGORIES,
+        "appCategories": APP_CATEGORIES,
         "comparisons": COMPARISONS,
         "hillMarionette": HILL_MARIONETTE,
         "parts": sorted_parts,
@@ -1941,6 +2343,13 @@ def main():
         print(f"  {c['num']}. {c['title_zh']} ({c['id']}): {cat_counts[c['id']]}")
         for s in c["subcategories"]:
             print(f"     - {s['title_zh']} ({s['id']}): {sub_counts[s['id']]}")
+
+
+    print("\nApplication-oriented categories:")
+    for ac in APP_CATEGORIES:
+        print(f"  {ac['num']}. {ac['title_zh']} ({ac['id']}): {app_cat_counts[ac['id']]}")
+        for asub in ac["subcategories"]:
+            print(f"     - {asub['title_zh']} ({asub['id']}): {app_sub_counts[asub['id']]}")
 
 
 if __name__ == "__main__":
